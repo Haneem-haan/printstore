@@ -1,15 +1,17 @@
-<?php $this->load->view('includes/user_header', ['meta_title' => 'Checkout - Bank Transfer | PRINTSTORE']); ?>
+<?php $this->load->view('includes/user_header', [
+    'meta_title'       => 'Checkout - Bank Transfer | Printstore Qatar',
+    'page_heading'     => 'Checkout',
+    'breadcrumb_label' => 'Checkout',
+]); ?>
 
-<section class="py-5 bg-light">
+<section class="py-120">
     <div class="container">
-        <h1 class="h3 fw-bold mb-4">Checkout (Bank Account Transfer)</h1>
-
-        <div class="row g-4">
+        <div class="row gy-5">
             <div class="col-lg-7">
-                <div class="card border-0 shadow-sm p-4">
-                    <h5 class="fw-bold mb-3">Customer &amp; Delivery Details <small class="text-muted fw-normal">(No Login Required)</small></h5>
-                    <form action="<?php echo base_url('Home/placeOrder'); ?>" method="POST">
-                        <div class="row g-3">
+                <div class="bg-white border border-neutral-100 tw-rounded-xl tw-p-8">
+                    <h3 class="tw-text-2xl fw-semibold tw-mb-4">Customer &amp; Delivery Details <small class="text-neutral-500 tw-text-sm fw-normal">(No Login Required)</small></h3>
+                    <form action="<?= base_url('Home/placeOrder'); ?>" method="POST">
+                        <div class="row gy-4">
                             <div class="col-md-6">
                                 <label class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
                                 <input type="text" name="customer_name" class="form-control" required>
@@ -23,15 +25,17 @@
                                 <input type="email" name="customer_email" class="form-control">
                             </div>
                             <div class="col-12">
-                                <label class="form-label fw-semibold">Delivery / Pickup Option <small class="text-muted fw-normal">(Arranged on WhatsApp, no extra checkout fee)</small></label>
+                                <label class="form-label fw-semibold">Delivery / Pickup Option <small class="text-neutral-500 fw-normal">(Arranged on WhatsApp, no extra checkout fee)</small></label>
                                 <textarea name="delivery_address" rows="2" class="form-control" placeholder="Write 'Studio Pickup (Al Aziziya)' or enter your Doha delivery address"></textarea>
                             </div>
                             <div class="col-12">
                                 <label class="form-label fw-semibold">Order Notes (Optional)</label>
                                 <textarea name="notes" rows="2" class="form-control" placeholder="Any special instructions..."></textarea>
                             </div>
-                            <div class="col-12 mt-3">
-                                <button type="submit" class="btn btn-lg ps-btn-brand w-100">Confirm Order &amp; View Bank Transfer Details</button>
+                            <div class="col-12">
+                                <button type="submit" class="btn bg-main-two-600 hover-bg-animation hover-bg-animation-main-600 w-100 justify-content-center">
+                                    <span class="btn-text">Confirm Order &amp; View Bank Transfer Details</span>
+                                </button>
                             </div>
                         </div>
                     </form>
@@ -39,45 +43,39 @@
             </div>
 
             <div class="col-lg-5">
-                <div class="card border-0 shadow-sm p-4 mb-4">
-                    <h5 class="fw-bold mb-3">Order Summary</h5>
+                <div class="bg-white border border-neutral-100 tw-rounded-xl tw-p-8 tw-mb-6">
+                    <h4 class="tw-text-xl fw-semibold tw-mb-4">Order Summary</h4>
                     <?php $grandTotal = 0; foreach ($cart as $item):
                         $sub = (float)$item['unit_price'] * (int)$item['qty'];
                         $grandTotal += $sub;
                     ?>
                     <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
                         <div>
-                            <div class="fw-semibold"><?php echo htmlspecialchars($item['product_name']); ?> &times; <?php echo (int)$item['qty']; ?></div>
-                            <?php if (!empty($item['options'])): ?><small class="text-muted"><?php echo htmlspecialchars($item['options']); ?></small><?php endif; ?>
+                            <div class="fw-semibold"><?= htmlspecialchars($item['product_name']); ?> &times; <?= (int)$item['qty']; ?></div>
+                            <?php if (!empty($item['options'])): ?><small class="text-neutral-500"><?= htmlspecialchars($item['options']); ?></small><?php endif; ?>
                         </div>
-                        <div class="fw-bold">QAR <?php echo number_format($sub, 2); ?></div>
+                        <div class="fw-bold">QAR <?= number_format($sub, 2); ?></div>
                     </div>
                     <?php endforeach; ?>
                     <div class="d-flex justify-content-between pt-2">
                         <span class="h5 fw-bold mb-0">Total</span>
-                        <span class="h5 fw-bold mb-0" style="color:#FF6B00;">QAR <?php echo number_format($grandTotal, 2); ?></span>
+                        <span class="h5 fw-bold mb-0 text-main-600">QAR <?= number_format($grandTotal, 2); ?></span>
                     </div>
                 </div>
 
-                <div class="card border-0 shadow-sm p-4" style="border-left: 4px solid #FF6B00 !important;">
-                    <h5 class="fw-bold mb-2">Bank Account Transfer Details</h5>
-                    <p class="small text-muted mb-3">Transfer the order total to our official bank account below:</p>
-                    <table class="table table-sm table-borderless small mb-2">
-                        <tr><td class="text-muted">Bank Name:</td><td class="fw-bold"><?php echo htmlspecialchars($bank['bank_name'] ?? ''); ?></td></tr>
-                        <tr><td class="text-muted">Account Name:</td><td class="fw-bold"><?php echo htmlspecialchars($bank['account_name'] ?? ''); ?></td></tr>
-                        <tr><td class="text-muted">Account No:</td><td class="fw-bold"><?php echo htmlspecialchars($bank['account_number'] ?? ''); ?></td></tr>
-                        <?php if (!empty($bank['iban'])): ?>
-                            <tr><td class="text-muted">IBAN:</td><td class="fw-bold"><?php echo htmlspecialchars($bank['iban']); ?></td></tr>
-                        <?php endif; ?>
-                        <?php if (!empty($bank['swift_code'])): ?>
-                            <tr><td class="text-muted">SWIFT/BIC:</td><td class="fw-bold"><?php echo htmlspecialchars($bank['swift_code']); ?></td></tr>
-                        <?php endif; ?>
-                        <?php if (!empty($bank['branch'])): ?>
-                            <tr><td class="text-muted">Branch:</td><td class="fw-bold"><?php echo htmlspecialchars($bank['branch']); ?></td></tr>
-                        <?php endif; ?>
+                <div class="bg-white border border-main-600 tw-rounded-xl tw-p-8">
+                    <h4 class="tw-text-xl fw-semibold tw-mb-2 text-main-600">Bank Account Transfer Details</h4>
+                    <p class="tw-text-sm text-neutral-600 tw-mb-4">Transfer the order total to our official bank account below:</p>
+                    <table class="table table-sm table-borderless tw-text-sm mb-2">
+                        <tr><td class="text-neutral-500">Bank Name:</td><td class="fw-bold"><?= htmlspecialchars($bank['bank_name'] ?? ''); ?></td></tr>
+                        <tr><td class="text-neutral-500">Account Name:</td><td class="fw-bold"><?= htmlspecialchars($bank['account_name'] ?? ''); ?></td></tr>
+                        <tr><td class="text-neutral-500">Account No:</td><td class="fw-bold"><?= htmlspecialchars($bank['account_number'] ?? ''); ?></td></tr>
+                        <?php if (!empty($bank['iban'])): ?><tr><td class="text-neutral-500">IBAN:</td><td class="fw-bold"><?= htmlspecialchars($bank['iban']); ?></td></tr><?php endif; ?>
+                        <?php if (!empty($bank['swift_code'])): ?><tr><td class="text-neutral-500">SWIFT/BIC:</td><td class="fw-bold"><?= htmlspecialchars($bank['swift_code']); ?></td></tr><?php endif; ?>
+                        <?php if (!empty($bank['branch'])): ?><tr><td class="text-neutral-500">Branch:</td><td class="fw-bold"><?= htmlspecialchars($bank['branch']); ?></td></tr><?php endif; ?>
                     </table>
                     <?php if (!empty($bank['bank_instructions'])): ?>
-                        <div class="alert alert-light border small mb-0"><?php echo nl2br(htmlspecialchars($bank['bank_instructions'])); ?></div>
+                        <div class="bg-neutral-100 tw-p-4 tw-rounded-lg tw-text-sm mb-0"><?= nl2br(htmlspecialchars($bank['bank_instructions'])); ?></div>
                     <?php endif; ?>
                 </div>
             </div>

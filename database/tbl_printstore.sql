@@ -1,6 +1,7 @@
 -- PRINTSTORE Complete SQL Export (Storefront + Operations + Accounting)
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
 
 DROP TABLE IF EXISTS `categories`;
 CREATE TABLE `categories` (

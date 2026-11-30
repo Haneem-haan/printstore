@@ -1,63 +1,217 @@
-<footer class="bg-dark text-light pt-5 pb-4 mt-5">
-    <div class="container">
-        <div class="row g-4">
-            <div class="col-lg-4">
-                <img src="<?php echo base_url('user_assets/images/logo/logo-new-white.png'); ?>" alt="PRINTSTORE PHOTO & PRINTING STUDIO" style="max-height:52px;" class="mb-3">
-                <p class="text-white-50 small">
-                    PRINTSTORE PHOTO &amp; PRINTING STUDIO — High-quality digital, offset, photo, and large-format printing services in Doha, Qatar.
-                </p>
-                <div class="d-flex gap-3 mt-2">
-                    <a href="https://www.instagram.com/printstoreqatar/" target="_blank" rel="noopener" class="text-white">Instagram</a>
-                    <a href="https://www.facebook.com/printstoreqatar/" target="_blank" rel="noopener" class="text-white">Facebook</a>
-                    <a href="https://g.page/r/CU0Ajo95ZHdsEBM/review" target="_blank" rel="noopener" class="text-white">Google Reviews</a>
+<!-- ==================== Footer Start Here ==================== -->
+<footer class="footer bg-white position-relative z-1 mt-auto">
+  <div class="py-120">
+    <div class="container container-two">
+      <div class="row gy-5">
+        <div class="col-xl-3 col-lg-4 col-sm-6 col-xs-6" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="200">
+          <div class="">
+            <!-- Logo Start -->
+            <div class="logo">
+              <a href="<?= base_url(); ?>" class="link">
+                <img src="<?php echo base_url() ;?>user_assets/images/logo/logo.png" alt="Logo" class="max-w-200-px">
+              </a>
+            </div>
+            <!-- Logo End  -->
+            <p class="tw-my-6 text-body-6">Building No. 39, Shop No. 21, Al Aziziya Street, Doha, Qatar</p>
+            <div class="d-flex tw-gap-9 flex-column">
+              <div class="d-flex align-items-center tw-gap-3 animation-item">
+                <span
+                  class="tw-w-12 tw-h-12 border border-neutral-100 d-lg-flex d-none justify-content-center align-items-center text-main-600 rounded-circle flex-shrink-0">
+                  <img src="<?php echo base_url() ;?>user_assets/images/icons/icon-phone.png" alt="Phone Icon" class="animate__heartBeat">
+                </span>
+                <div class="flex-grow-1">
+                  <span class="text-neutral-600 tw-text-sm d-block">Online Order</span>
+                  <a href="tel:+97431166554"
+                    class="text-heading tw-text-base tw-sm-text-sm hover-text-main-600 fw-semibold">+974 3116 6554</a>
                 </div>
+              </div>
+              <div class="d-flex align-items-center tw-gap-3 animation-item">
+                <span
+                  class="tw-w-12 tw-h-12 border border-neutral-100 d-lg-flex d-none justify-content-center align-items-center text-main-600 rounded-circle flex-shrink-0">
+                  <img src="<?php echo base_url() ;?>user_assets/images/icons/icon-envelope.png" alt="Envelope Icon" class="animate__heartBeat">
+                </span>
+                <div class="flex-grow-1">
+                  <span class="text-neutral-600 tw-text-sm d-block">Email Contact</span>
+                  <a href="mailto:printstoreqa@gmail.com"
+                    class="text-heading tw-text-base tw-sm-text-sm hover-text-main-600 fw-semibold">printstoreqa@gmail.com</a>
+                </div>
+              </div>
             </div>
-            <div class="col-lg-2 col-md-4">
-                <h6 class="text-uppercase fw-bold mb-3" style="color:#FF6B00;">Quick Links</h6>
-                <ul class="list-unstyled small d-grid gap-2">
-                    <li><a href="<?php echo base_url(); ?>" class="text-white-50 text-decoration-none">Home</a></li>
-                    <li><a href="<?php echo base_url('shop'); ?>" class="text-white-50 text-decoration-none">Shop All</a></li>
-                    <li><a href="<?php echo base_url('quote'); ?>" class="text-white-50 text-decoration-none">Get a Quote</a></li>
-                    <li><a href="<?php echo base_url('blog'); ?>" class="text-white-50 text-decoration-none">Blog</a></li>
-                    <li><a href="<?php echo base_url('faq'); ?>" class="text-white-50 text-decoration-none">FAQ</a></li>
-                    <li><a href="<?php echo base_url('about-us'); ?>" class="text-white-50 text-decoration-none">About Us</a></li>
-                    <li><a href="<?php echo base_url('contact'); ?>" class="text-white-50 text-decoration-none">Contact Us</a></li>
-                </ul>
-            </div>
-            <div class="col-lg-3 col-md-4">
-                <h6 class="text-uppercase fw-bold mb-3" style="color:#FF6B00;">Categories</h6>
-                <ul class="list-unstyled small d-grid gap-2">
-                    <?php if (!empty($store_categories)): foreach (array_slice($store_categories, 0, 6) as $cat): ?>
-                        <li><a href="<?php echo base_url('category/' . ($cat->seo_slug ?: $cat->id)); ?>" class="text-white-50 text-decoration-none"><?php echo htmlspecialchars($cat->category_name); ?></a></li>
-                    <?php endforeach; endif; ?>
-                </ul>
-            </div>
-            <div class="col-lg-3 col-md-4">
-                <h6 class="text-uppercase fw-bold mb-3" style="color:#FF6B00;">Visit Us</h6>
-                <p class="small text-white-50 mb-2">
-                    Building No. 39, Shop No. 21,<br>
-                    Al Aziziya Commercial Complex,<br>
-                    Al Aziziya Street, Street No. 185,<br>
-                    Doha, Qatar.
-                </p>
-                <p class="small mb-1"><a href="tel:+97431166554" class="text-white text-decoration-none">+974 3116 6554</a></p>
-                <p class="small mb-2"><a href="mailto:printstoreqa@gmail.com" class="text-white text-decoration-none">printstoreqa@gmail.com</a></p>
-                <a href="https://maps.app.goo.gl/3MUdxvG95zXPGbcf7" target="_blank" rel="noopener" class="btn btn-sm ps-btn-brand">View on Google Maps</a>
-            </div>
+          </div>
         </div>
-        <hr class="border-secondary my-4">
-        <div class="d-flex flex-wrap justify-content-between align-items-center small text-white-50">
-            <span>&copy; <?php echo date('Y'); ?> PRINTSTORE PHOTO &amp; PRINTING STUDIO. All rights reserved.</span>
-            <span><a href="https://printstore.qa/" class="text-white-50 text-decoration-none">printstore.qa</a></span>
+        <div class="col-xl-2 col-lg-4 col-sm-6 col-xs-6" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="300">
+          <div class="">
+            <h2 class="h4 fw-semibold text-body-6 tw-mb-8">Information</h2>
+            <ul class="d-flex flex-column tw-gap-4">
+              <li>
+                <a href="<?= base_url('about-us'); ?>" class="text-body-6 hover-text-heading hover-common-underline">About Us</a>
+              </li>
+              <li>
+                <a href="<?= base_url('faq'); ?>" class="text-body-6 hover-text-heading hover-common-underline">Shipping FAQ</a>
+              </li>
+              <li>
+                <a href="<?= base_url('shop'); ?>" class="text-body-6 hover-text-heading hover-common-underline">Custom Products</a>
+              </li>
+              <li>
+                <a href="<?= base_url('blog'); ?>" class="text-body-6 hover-text-heading hover-common-underline">Our Blog</a>
+              </li>
+              <li class="mb-0">
+                <a href="javascript:void(0)" class="text-body-6 hover-text-heading hover-common-underline">Become a Partner</a>
+              </li>
+            </ul>
+          </div>
         </div>
+        <div class="col-xl-2 col-lg-4 col-sm-6 col-xs-6" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="400">
+          <div class="">
+            <h2 class="h4 fw-semibold text-body-6 tw-mb-8">Services</h2>
+            <ul class="d-flex flex-column tw-gap-4">
+              <li>
+                <a href="<?= base_url('shop'); ?>" class="text-body-6 hover-text-heading hover-common-underline">Printing Services</a>
+              </li>
+              <li>
+                <a href="javascript:void(0)" class="text-body-6 hover-text-heading hover-common-underline">Digital Scanning</a>
+              </li>
+              <li>
+                <a href="javascript:void(0)" class="text-body-6 hover-text-heading hover-common-underline">Copying Services</a>
+              </li>
+              <li>
+                <a href="<?= base_url('quote'); ?>" class="text-body-6 hover-text-heading hover-common-underline">Design Services</a>
+              </li>
+              <li>
+                <a href="<?= base_url('quote'); ?>" class="text-body-6 hover-text-heading hover-common-underline">Print on Demand</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="col-xl-2 col-lg-4 col-sm-6 col-xs-6" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="500">
+          <div class="">
+            <h2 class="h4 fw-semibold text-body-6 tw-mb-8">Useful links</h2>
+            <ul class="d-flex flex-column tw-gap-4">
+              <li>
+                <a href="<?= base_url('login'); ?>" class="text-body-6 hover-text-heading hover-common-underline">Staff Login</a>
+              </li>
+              <li>
+                <a href="javascript:void(0)" class="text-body-6 hover-text-heading hover-common-underline">Print Provider</a>
+              </li>
+              <li>
+                <a href="javascript:void(0)" class="text-body-6 hover-text-heading hover-common-underline">Start a Return</a>
+              </li>
+              <li>
+                <a href="<?= base_url('contact'); ?>" class="text-body-6 hover-text-heading hover-common-underline">Contact Us</a>
+              </li>
+              <li>
+                <a href="javascript:void(0)" class="text-body-6 hover-text-heading hover-common-underline">Make your own shirt</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="col-xl-3 col-lg-4 col-sm-6" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="600">
+          <div class="">
+            <h2 class="h4 fw-semibold text-body-6 tw-mb-8">
+              Subscribe Here
+            </h2>
+            <p class="text-body-6">
+              Subscribe to our newsletter.
+            </p>
+            <form action="#" class="tw-mt-6 position-relative form-submit">
+              <input type="email"
+                class="form-control shadow-none border border-neutral-300 text-heading tw-rounded-xl tw-ps-6 tw-pe-15 focus-border-main-600 tw-h-13 tw-placeholder-text-neutral-600 focus-tw-placeholder-text-hidden tw-placeholder-transition-2"
+                placeholder="Enter email" required>
+
+              <button type="submit"
+                class="tw-w-10 tw-h-10 flex-center tw-rounded-xl bg-main-600 text-white hover-bg-main-two-600 position-absolute top-50 tw--translate-y-50 tw-end-0 tw-me-105 tw-duration-300 d-flex justify-content-center align-items-center">
+                <i class="ph ph-paper-plane-tilt"></i>
+              </button>
+            </form>
+            <div class="tw-mt-7">
+              <ul class="d-flex align-items-center tw-gap-3 animation-item">
+                <li>
+                  <a href="https://www.facebook.com/printstoreqatar/" target="_blank" rel="noopener"
+                    class="tw-w-10 tw-h-10 rounded-circle bg-neutral-100 hover-bg-main-600 hover-text-white tw-text-xl d-flex justify-content-center align-items-center text-heading">
+                    <i class="ph-fill ph-facebook-logo"></i>
+                  </a>
+                </li>
+                <li>
+                  <a href="https://maps.app.goo.gl/3MUdxvG95zXPGbcf7" target="_blank" rel="noopener"
+                    class="tw-w-10 tw-h-10 rounded-circle bg-neutral-100 hover-bg-main-600 hover-text-white tw-text-xl d-flex justify-content-center align-items-center text-heading">
+                    <i class="ph-bold ph-dribbble-logo"></i>
+                  </a>
+                </li>
+                <li>
+                  <a href="https://www.instagram.com/printstoreqatar/" target="_blank" rel="noopener"
+                    class="tw-w-10 tw-h-10 rounded-circle bg-neutral-100 hover-bg-main-600 hover-text-white tw-text-xl d-flex justify-content-center align-items-center text-heading">
+                    <i class="ph-bold ph-instagram-logo"></i>
+                  </a>
+                </li>
+                <li>
+                  <a href="https://g.page/r/CU0Ajo95ZHdsEBM/review" target="_blank" rel="noopener"
+                    class="tw-w-10 tw-h-10 rounded-circle bg-neutral-100 hover-bg-main-600 hover-text-white tw-text-xl d-flex justify-content-center align-items-center text-heading">
+                    <i class="ph-bold ph-twitter-logo"></i>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
+  </div>
+
+  <!-- bottom Footer -->
+  <div class="border-top border-neutral-200 tw-py-8 custom-fade-animation"  data-delay=".6" data-fade-from="bottom" data-ease="bounce">
+    <div class="container">
+      <div class="d-flex align-items-center justify-content-between tw-gap-4 flex-wrap">
+        <div class="mb-0">
+          <div class="">
+            <img src="<?php echo base_url() ;?>user_assets/images/thumbs/payment-logos.png" alt="Payment Logos">
+          </div>
+        </div>
+        <p class="text-body-6 text-line-1 fw-normal">
+          &copy; 2026
+          <a href="<?= base_url(); ?>" class="fw-semibold text-main-600 hover-common-underline hover-text-main-600">Printstore</a>
+          All rights reserved.
+        </p>
+      </div>
+    </div>
+  </div>
 </footer>
+<!-- ==================== Footer End Here ==================== -->
+    </div>
+</div>
 
-<a class="ps-whatsapp-float" href="https://wa.me/97431166554?text=<?php echo rawurlencode('Hello PRINTSTORE! I would like to enquire about your printing services.'); ?>" target="_blank" rel="noopener">
-    WhatsApp Us
-</a>
 
-<script src="<?php echo base_url('user_assets/js/jquery-3.7.1.min.js'); ?>"></script>
-<script src="<?php echo base_url('user_assets/js/bootstrap.bundle.min.js'); ?>"></script>
+<!-- Jquery js -->
+<script src="<?php echo base_url() ;?>user_assets/js/jquery-3.7.1.min.js"></script>
+<!-- phosphor Js -->
+<script src="<?php echo base_url() ;?>user_assets/js/phosphor-icon.js"></script>
+<!-- Bootstrap Bundle Js -->
+<script src="<?php echo base_url() ;?>user_assets/js/boostrap.bundle.min.js"></script>
+
+<!-- gsap plugin -->
+<script src="<?php echo base_url() ;?>user_assets/js/gsap-plugin.js"></script>
+<!-- custom GSAP -->
+<script src="<?php echo base_url() ;?>user_assets/js/custom-gsap.js"></script>
+
+<!-- swiper -->
+<script src="<?php echo base_url() ;?>user_assets/js/swiper-bundle.min.js"></script>
+<!-- marquee -->
+<script src="<?php echo base_url() ;?>user_assets/js/jquery.marquee.min.js"></script>
+<!-- counter up -->
+<script src="<?php echo base_url() ;?>user_assets/js/counterup.min.js"></script>
+<!-- aos -->
+<script src="<?php echo base_url() ;?>user_assets/js/aos.js"></script>
+<!-- magnific popup -->
+<script src="<?php echo base_url() ;?>user_assets/js/magnific-popup.min.js"></script>
+<!-- typed js -->
+<script src="<?php echo base_url() ;?>user_assets/js/typed.min.js"></script>
+<!-- count down -->
+<script src="<?php echo base_url() ;?>user_assets/js/count-down.js"></script>
+
+
+<!-- main js -->
+<script src="<?php echo base_url() ;?>user_assets/js/main.js"></script>
+
+<a href="https://wa.me/97431166554?text=Hello%20PRINTSTORE%21%20I%20would%20like%20to%20enquire%20about%20your%20printing%20services." target="_blank" rel="noopener" style="position:fixed;bottom:24px;right:24px;z-index:9999;background:#25D366;color:#fff;padding:12px 20px;border-radius:50px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.22);text-decoration:none;display:inline-flex;align-items:center;gap:8px;"><i class="ph-fill ph-whatsapp-logo tw-text-2xl"></i> WhatsApp Us</a>
 </body>
+
 </html>

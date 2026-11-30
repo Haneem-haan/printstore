@@ -1,68 +1,240 @@
-<?php $this->load->view('includes/user_header', ['meta_title' => 'Contact Us | PRINTSTORE PHOTO & PRINTING STUDIO']); ?>
+<?php $this->load->view('includes/user_header', ['meta_title' => 'Contact Us | Printstore Qatar', 'page_heading' => 'Contact Us', 'breadcrumb_label' => 'Contact Us']); ?>
 
-<section class="py-5 bg-light">
+
+        <!-- ========================== Contact section start ========================= -->
+<section class="contact-section pt-120">
     <div class="container">
-        <div class="row g-4">
-            <div class="col-lg-5">
-                <div class="card border-0 shadow-sm p-4 h-100">
-                    <span class="fw-bold text-uppercase small" style="color:#FF6B00;">Get In Touch</span>
-                    <h1 class="h3 fw-bold mt-1 mb-3">PRINTSTORE PHOTO &amp; PRINTING STUDIO</h1>
-                    <p class="text-muted small mb-4">Reach out by phone, WhatsApp, email, or visit our Al Aziziya studio in Doha.</p>
-
-                    <div class="mb-3">
-                        <h6 class="fw-bold mb-1">Address</h6>
-                        <p class="small text-muted mb-0">
-                            Building No. 39, Shop No. 21,<br>
-                            Al Aziziya Commercial Complex,<br>
-                            Al Aziziya Street, Street No. 185,<br>
-                            Doha, Qatar.
-                        </p>
-                    </div>
-                    <div class="mb-3">
-                        <h6 class="fw-bold mb-1">Phone / WhatsApp</h6>
-                        <p class="small mb-0"><a href="tel:+97431166554" class="text-dark text-decoration-none">+974 3116 6554</a></p>
-                    </div>
-                    <div class="mb-3">
-                        <h6 class="fw-bold mb-1">Email</h6>
-                        <p class="small mb-0"><a href="mailto:printstoreqa@gmail.com" class="text-dark text-decoration-none">printstoreqa@gmail.com</a></p>
-                    </div>
-                    <div class="d-flex flex-wrap gap-2 mt-auto pt-3">
-                        <a href="https://wa.me/97431166554" target="_blank" rel="noopener" class="btn ps-btn-whatsapp">Chat on WhatsApp</a>
-                        <a href="https://maps.app.goo.gl/3MUdxvG95zXPGbcf7" target="_blank" rel="noopener" class="btn btn-outline-dark">Google Maps</a>
+        <div class="section-heading tw-mb-10 text-center">
+            <span
+                class="subtitle border border-main-600 rounded-pill tw-px-5 tw-py-105 text-main-600 d-inline-flex align-items-center tw-gap-105 text-uppercase tw-leading-none bg-white">
+                <i class="ph-fill ph-caret-double-right"></i>
+                CONTACT US
+            </span>
+            <h2 class="text-reveal fw-semibold tw-mt-4">Contact Us for Your Help</h2>
+        </div>
+        <div class="row gy-4">
+            <div class="col-xl-4 col-md-6">
+                <div
+                    class="h-100 border border-neutral-100 hover-border-neutral-600 tw-duration-300 tw-px-40-px tw-py-11 tw-rounded-20-px d-flex align-items-center tw-gap-5 group group-item animation-item">
+                    <span
+                        class="tw-w-16 tw-h-16 bg-neutral-200 rounded-circle d-flex justify-content-center align-items-center group-hover-bg-main-two-600 tw-duration-300 flex-shrink-0">
+                        <img src="<?php echo base_url() ;?>user_assets/images/icons/icon-phone-msg.png" alt="Phone Icon"
+                            class="group-hover-item-text-invert-white tw-duration-300 animate__heartBeat">
+                    </span>
+                    <div class="">
+                        <span class="text-body-11 tw-text-base">Call Us</span>
+                        <h2 class="tw-text-xl  tw-mt-2">+974 3116 6554</h2>
                     </div>
                 </div>
             </div>
-
-            <div class="col-lg-7">
-                <div class="card border-0 shadow-sm p-4">
-                    <h4 class="fw-bold mb-3">Send Us a Message</h4>
-                    <form action="<?php echo base_url('Home/postEnquiry'); ?>" method="POST">
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <label class="form-label fw-semibold">Your Name <span class="text-danger">*</span></label>
-                                <input type="text" name="your-name" class="form-control" required>
+            <div class="col-xl-4 col-md-6">
+                <div
+                    class="h-100 border border-neutral-100 hover-border-neutral-600 tw-duration-300 tw-px-40-px tw-py-11 tw-rounded-20-px d-flex align-items-center tw-gap-5 group group-item animation-item">
+                    <span
+                        class="tw-w-16 tw-h-16 bg-neutral-200 rounded-circle d-flex justify-content-center align-items-center group-hover-bg-main-two-600 tw-duration-300 flex-shrink-0">
+                        <img src="<?php echo base_url() ;?>user_assets/images/icons/icon-location-circle.png" alt="Phone Icon"
+                            class="group-hover-item-text-invert-white tw-duration-300 animate__heartBeat">
+                    </span>
+                    <div class="">
+                        <span class="text-body-11 tw-text-base">Location</span>
+                        <h2 class="tw-text-xl  tw-mt-2">Al Aziziya,Doha-Qatar</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-4 col-md-6">
+                <div
+                    class="h-100 border border-neutral-100 hover-border-neutral-600 tw-duration-300 tw-px-40-px tw-py-11 tw-rounded-20-px d-flex align-items-center tw-gap-5 group group-item animation-item">
+                    <span
+                        class="tw-w-16 tw-h-16 bg-neutral-200 rounded-circle d-flex justify-content-center align-items-center group-hover-bg-main-two-600 tw-duration-300 flex-shrink-0">
+                        <img src="<?php echo base_url() ;?>user_assets/images/icons/icon-envelope-ad.png" alt="Phone Icon"
+                            class="group-hover-item-text-invert-white tw-duration-300 animate__heartBeat">
+                    </span>
+                    <div class="">
+                        <span class="text-body-11 tw-text-base">Make a Quote</span>
+                        <h2 class="tw-text-xl  tw-mt-2">printstoreqa@gmail.com</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="tw-mt-6">
+            <div class="row gy-4">
+                <div class="col-lg-6">
+                    <div class="">
+                        <form action="<?= base_url('Home/postEnquiry'); ?>" method="POST"
+                            class="bg-white border border-neutral-100 tw-py-10 tw-px-40-px tw-rounded-xl ">
+                            <h2 class="tw-mt-2 tw-pb-6 mb-0 text-reveal">Get In Touch</h2>
+                            <div class="row gy-4">
+                                <div class="col-sm-6">
+                                    <input type="text"
+                                        class="border border-neutral-100 focus-border-main-600 tw-rounded-md tw-px-4 tw-py-305 w-100 focus-outline-0 text-body fw-medium"
+                                        name="your-name" required placeholder="Your Name">
+                                </div>
+                                <div class="col-sm-6">
+                                    <input type="email"
+                                        class="border border-neutral-100 focus-border-main-600 tw-rounded-md tw-px-4 tw-py-305 w-100 focus-outline-0 text-body fw-medium"
+                                        name="your-email" required placeholder="Email Address">
+                                </div>
+                                <div class="col-sm-6">
+                                    <input type="tel"
+                                        class="border border-neutral-100 focus-border-main-600 tw-rounded-md tw-px-4 tw-py-305 w-100 focus-outline-0 text-body fw-medium"
+                                        name="your-phone" placeholder="Phone Number">
+                                </div>
+                                <div class="col-sm-6">
+                                    <select name="your-subject" class="border border-neutral-100 focus-border-main-600 tw-rounded-md tw-px-4 tw-py-305 w-100 focus-outline-0 text-body fw-medium">
+                                    <option value="" disabled selected>Select Subject</option>
+                                    <option value="Marketing & Business Printing">Marketing & Business Printing (Flyers, Cards, Brochures)</option>
+                                    <option value="Custom Packaging & Labels">Custom Packaging & Labels</option>
+                                    <option value="Large Format & Signage">Large Format & Signage (Banners, Posters, Vinyl)</option>
+                                    <option value="Apparel & Promotional Merch">Apparel & Promotional Merch</option>
+                                    <option value="Custom Design Services">Custom Design Services</option>
+                                    <option value="Bulk / Wholesale Order Quote">Bulk / Wholesale Order Quote</option>
+                                    <option value="Order Status & Support">Order Status & Support</option>
+                                    <option value="General Inquiry">General Inquiry</option>
+                                </select>
+                                </div>
+                                <div class="col-sm-12">
+                                    <textarea
+                                        class="border border-neutral-100 focus-border-main-600 tw-rounded-md tw-px-4 tw-py-305 w-100 focus-outline-0 text-body fw-medium tw-h-160-px"
+                                        name="your-message" required placeholder="Your comment"></textarea>
+                                </div>
+                                <div class="col-12">
+                                    <div class="tw-mt-4">
+                                        <div class="custom-fade-animation" data-delay=".6" data-fade-from="bottom"
+                                            data-ease="bounce">
+                                            <button type="submit"
+                                                class="btn bg-main-two-600 hover-bg-animation hover-bg-animation-main-600">
+                                                <span class="btn-text">Send Your Message </span>
+                                                <span class="btn-icon-animation d-flex">
+                                                    <i class="ph ph-paper-plane-tilt"></i>
+                                                </span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-semibold">Your Email <span class="text-danger">*</span></label>
-                                <input type="email" name="your-email" class="form-control" required>
-                            </div>
-                            <div class="col-12">
-                                <label class="form-label fw-semibold">Subject</label>
-                                <input type="text" name="your-subject" class="form-control" value="<?php echo !empty($product_name) ? 'Enquiry: ' . htmlspecialchars($product_name) : ''; ?>">
-                            </div>
-                            <div class="col-12">
-                                <label class="form-label fw-semibold">Message <span class="text-danger">*</span></label>
-                                <textarea name="your-message" rows="5" class="form-control" required></textarea>
-                            </div>
-                            <div class="col-12">
-                                <button type="submit" class="btn btn-lg ps-btn-brand">Send Message</button>
-                            </div>
-                        </div>
-                    </form>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="google-map tw-rounded-xl overflow-hidden h-100">
+                        <iframe
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4881.993054013552!2d51.449843576355356!3d25.24925152958848!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3e45db7041d7c7bf%3A0x6c7764798f8e004d!2zUHJpbnRzdG9yZSBQaG90byAmIFByaW50aW5nIFN0dWRpbyDYqNix2YrZhtiq2LPYqtmI2LE!5e1!3m2!1sen!2sqa!4v1789413553751!5m2!1sen!2sqa"
+                            allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+                            class="w-100 h-100"></iframe>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 </section>
+<!-- ========================== Contact section end ========================= -->
 
+        <!-- ============================== Instagram post section start ================================ -->
+<section class="instagram-post pt-120 px-md-0 px-3">
+    <div class="position-relative lg-pt-100-px">
+        <h2
+            class="animated-title text-hover-animation-scale text-heading tw-leading-none text-uppercase text-center text-160-px position-absolute top-0 start-50 translate-middle-x d-lg-block d-none min-w-max">
+            <span class="text-reveal">INSTAGRAM POST</span>
+        </h2>
+
+        <div class="swiper product-slider">
+            <div class="swiper-wrapper">
+                <div class="swiper-slide h-unset d-flex">
+                    <div class="d-flex align-items-end w-100">
+                        <div class="w-100">
+                            <a href="<?= base_url('shop'); ?>"
+                                class="clip-animation image-double-animation overflow-hidden position-relative d-block tw-rounded-lg">
+                                <img src="<?php echo base_url() ;?>user_assets/images/thumbs/instagram-post-img1.png" alt="Image" data-animate="true"
+                                    class="image-double-animation__element w-100 h-100 object-fit-cover clip-animation-img">
+                                <img src="<?php echo base_url() ;?>user_assets/images/thumbs/instagram-post-img1.png" alt="Image"
+                                    class="image-double-animation__element w-100 h-100 object-fit-cover clip-animation-img">
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-slide h-unset d-flex">
+                    <div class="d-flex align-items-end w-100">
+                        <div class="w-100">
+                            <a href="<?= base_url('shop'); ?>"
+                                class="clip-animation image-double-animation overflow-hidden position-relative d-block tw-rounded-lg">
+                                <img src="<?php echo base_url() ;?>user_assets/images/thumbs/instagram-post-img2.png" alt="Image" data-animate="true"
+                                    class="image-double-animation__element w-100 h-100 object-fit-cover clip-animation-img">
+                                <img src="<?php echo base_url() ;?>user_assets/images/thumbs/instagram-post-img2.png" alt="Image"
+                                    class="image-double-animation__element w-100 h-100 object-fit-cover clip-animation-img">
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-slide h-unset d-flex">
+                    <div class="d-flex align-items-end w-100">
+                        <div class="w-100">
+                            <a href="<?= base_url('shop'); ?>"
+                                class="clip-animation image-double-animation overflow-hidden position-relative d-block tw-rounded-lg">
+                                <img src="<?php echo base_url() ;?>user_assets/images/thumbs/instagram-post-img3.png" alt="Image" data-animate="true"
+                                    class="image-double-animation__element w-100 h-100 object-fit-cover clip-animation-img">
+                                <img src="<?php echo base_url() ;?>user_assets/images/thumbs/instagram-post-img3.png" alt="Image"
+                                    class="image-double-animation__element w-100 h-100 object-fit-cover clip-animation-img">
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-slide h-unset d-flex">
+                    <div class="d-flex align-items-end w-100">
+                        <div class="w-100">
+                            <a href="<?= base_url('shop'); ?>"
+                                class="clip-animation image-double-animation overflow-hidden position-relative d-block tw-rounded-lg">
+                                <img src="<?php echo base_url() ;?>user_assets/images/thumbs/instagram-post-img4.png" alt="Image" data-animate="true"
+                                    class="image-double-animation__element w-100 h-100 object-fit-cover clip-animation-img">
+                                <img src="<?php echo base_url() ;?>user_assets/images/thumbs/instagram-post-img4.png" alt="Image"
+                                    class="image-double-animation__element w-100 h-100 object-fit-cover clip-animation-img">
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-slide h-unset d-flex">
+                    <div class="d-flex align-items-end w-100">
+                        <div class="w-100">
+                            <a href="<?= base_url('shop'); ?>"
+                                class="clip-animation image-double-animation overflow-hidden position-relative d-block tw-rounded-lg">
+                                <img src="<?php echo base_url() ;?>user_assets/images/thumbs/instagram-post-img5.png" alt="Image" data-animate="true"
+                                    class="image-double-animation__element w-100 h-100 object-fit-cover clip-animation-img">
+                                <img src="<?php echo base_url() ;?>user_assets/images/thumbs/instagram-post-img5.png" alt="Image"
+                                    class="image-double-animation__element w-100 h-100 object-fit-cover clip-animation-img">
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-slide h-unset d-flex">
+                    <div class="d-flex align-items-end w-100">
+                        <div class="w-100">
+                            <a href="<?= base_url('shop'); ?>"
+                                class="clip-animation image-double-animation overflow-hidden position-relative d-block tw-rounded-lg">
+                                <img src="<?php echo base_url() ;?>user_assets/images/thumbs/instagram-post-img6.png" alt="Image" data-animate="true"
+                                    class="image-double-animation__element w-100 h-100 object-fit-cover clip-animation-img">
+                                <img src="<?php echo base_url() ;?>user_assets/images/thumbs/instagram-post-img6.png" alt="Image"
+                                    class="image-double-animation__element w-100 h-100 object-fit-cover clip-animation-img">
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-slide h-unset d-flex">
+                    <div class="d-flex align-items-end w-100">
+                        <div class="w-100">
+                            <a href="<?= base_url('shop'); ?>"
+                                class="clip-animation image-double-animation overflow-hidden position-relative d-block tw-rounded-lg">
+                                <img src="<?php echo base_url() ;?>user_assets/images/thumbs/instagram-post-img3.png" alt="Image" data-animate="true"
+                                    class="image-double-animation__element w-100 h-100 object-fit-cover clip-animation-img">
+                                <img src="<?php echo base_url() ;?>user_assets/images/thumbs/instagram-post-img3.png" alt="Image"
+                                    class="image-double-animation__element w-100 h-100 object-fit-cover clip-animation-img">
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- ============================== Instagram post section end ================================ -->
+
+        
 <?php $this->load->view('includes/user_footer'); ?>

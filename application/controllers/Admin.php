@@ -1,29 +1,17 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Admin extends CI_Controller {
+class Admin extends Staff_Controller {
     public function __construct()
     {
         parent::__construct();
-        date_default_timezone_set('Asia/Qatar');
-        $this->load->helper('url');
-        $this->load->library('session');
+        $this->requireAdmin();
         $this->load->model('AdminModel');
         $this->load->model('SettingsModel');
         $this->load->model('OrderModel');
-        $this->load->library('form_validation');
+        $this->load->model('OperationsModel');
+        $this->load->model('StaffModel');
         $this->load->library('upload');
-
-        if (!$this->session->userdata('signed_in') || (int)$this->session->userdata('role_id') !== 1) {
-            if ($this->input->is_ajax_request()) {
-                $this->output
-                     ->set_status_header(401)
-                     ->set_content_type('application/json')
-                     ->set_output(json_encode(['status' => false, 'message' => 'Unauthorized']));
-                exit;
-            }
-            redirect(base_url('login'));
-        }
     }
     public function logout(){
        $this->session->sess_destroy();
@@ -31,14 +19,20 @@ class Admin extends CI_Controller {
     }
     public function index()
     {
-        $data['total_products']   = $this->db->where('status', 1)->count_all_results('products');
-        $data['total_categories'] = $this->db->where('status', 1)->count_all_results('categories');
-        $data['total_orders']     = $this->db->count_all_results('orders');
-        $data['pending_orders']   = $this->db->where('status', 'pending')->count_all_results('orders');
-        $data['total_enquiries']  = $this->db->where('is_deleted', 'N')->count_all_results('tbl_enquiries');
-        $data['total_blogs']      = $this->db->where('is_deleted', 'N')->count_all_results('tbl_blog');
-        $data['recent_orders']    = $this->db->order_by('id', 'DESC')->limit(5)->get('orders')->result();
-        $data['recent_enquiries'] = $this->db->where('is_deleted', 'N')->order_by('id', 'DESC')->limit(5)->get('tbl_enquiries')->result();
+        $month = $this->input->get('month', TRUE) ?: date('Y-m');
+        if (!preg_match('/^\d{4}-\d{2}$/', $month)) {
+            $month = date('Y-m');
+        }
+        $data['selected_month']    = $month;
+        $data['total_products']    = $this->db->where('status', 1)->count_all_results('products');
+        $data['total_categories']  = $this->db->where('status', 1)->count_all_results('categories');
+        $data['total_orders']      = $this->db->count_all_results('orders');
+        $data['pending_orders']    = $this->db->where('status', 'pending')->count_all_results('orders');
+        $data['total_enquiries']   = $this->db->where('is_deleted', 'N')->count_all_results('tbl_enquiries');
+        $data['recent_orders']     = $this->db->order_by('id', 'DESC')->limit(5)->get('orders')->result();
+        $data['recent_enquiries']  = $this->db->where('is_deleted', 'N')->order_by('id', 'DESC')->limit(5)->get('tbl_enquiries')->result();
+        $data['ops_summary']       = $this->OperationsModel->getMonthlySummary($month, $this->currentUserId, $this->currentRoleId);
+        $data['staff_performance'] = $this->OperationsModel->getStaffPerformance($month);
         $this->load->view('home/dashboard', $data);
     }
 	public function enquiry()
@@ -208,8 +202,10 @@ public function addProduct()
         'product_type'         => $this->input->post('product_type', TRUE),
         'slug'                 => $this->input->post('seo_slug', TRUE),
         'pricing_type'         => $this->input->post('pricing_type', TRUE),
+        'pricing_unit'         => ($this->input->post('pricing_unit', TRUE) === 'sqm') ? 'sqm' : 'piece',
         'price'                => $this->input->post('price', TRUE),
         'discount_price'       => $this->input->post('discount_price', TRUE),
+        'base_cost'            => (float)$this->input->post('base_cost'),
         'moq'                  => $this->input->post('moq', TRUE),
         'turnaround_time'      => $this->input->post('turnaround_time', TRUE),
         'main_image'           => $main_image,
@@ -993,11 +989,13 @@ public function editCategory()
         'status'           => $this->input->post('status', TRUE),
 
         'pricing_type'     => $this->input->post('pricing_type', TRUE),
+        'pricing_unit'     => ($this->input->post('pricing_unit', TRUE) === 'sqm') ? 'sqm' : 'piece',
         'moq'              => $this->input->post('moq', TRUE),
         'turnaround_time'  => $this->input->post('turnaround_time', TRUE),
 
         'price'            => $this->input->post('price', TRUE),
         'discount_price'   => $this->input->post('discount_price', TRUE),
+        'base_cost'        => (float)$this->input->post('base_cost'),
 
         'short_description'=> $this->input->post('short_description', TRUE),
         'description'      => $this->input->post('description', TRUE),
@@ -1275,5 +1273,128 @@ public function getEnquiryDetails(){
             $this->session->set_flashdata('flashError', 'Failed to update order status.');
         }
         redirect(base_url('Admin/orders'));
+    }
+
+    // ================= STAFF & ROLE MANAGEMENT =================
+    public function staff()
+    {
+        $data['staff'] = $this->StaffModel->getAllStaff();
+        $this->load->view('home/staff_list', $data);
+    }
+
+    public function addStaff()
+    {
+        $name     = trim((string)$this->input->post('name', TRUE));
+        $username = trim((string)$this->input->post('user_name', TRUE));
+        $password = (string)$this->input->post('password');
+        $roleId   = (int)$this->input->post('role_id');
+
+        if ($name === '' || $username === '' || strlen($password) < 6 || !in_array($roleId, [1, 2, 3], true)) {
+            $this->session->set_flashdata('flashError', 'Valid name, username, password (min 6 chars), and role are required.');
+            redirect(base_url('Admin/staff'));
+            return;
+        }
+        if ($this->StaffModel->usernameExists($username)) {
+            $this->session->set_flashdata('flashError', 'Username already exists.');
+            redirect(base_url('Admin/staff'));
+            return;
+        }
+
+        $this->StaffModel->createStaff([
+            'user_id'   => '0',
+            'user_name' => $username,
+            'password'  => password_hash($password, PASSWORD_DEFAULT),
+            'role_id'   => $roleId,
+            'status'    => 1,
+            'name'      => $name,
+        ]);
+        $this->session->set_flashdata('flashSuccess', "Staff account '{$name}' created.");
+        redirect(base_url('Admin/staff'));
+    }
+
+    public function toggleStaffStatus($id)
+    {
+        if ($this->StaffModel->toggleStatus($id, $this->currentUserId)) {
+            $this->session->set_flashdata('flashSuccess', 'Staff status updated.');
+        } else {
+            $this->session->set_flashdata('flashError', 'Cannot update status for this account.');
+        }
+        redirect(base_url('Admin/staff'));
+    }
+
+    // ================= EXPENSES & PROFIT ENGINE =================
+    public function expenses()
+    {
+        $month = $this->input->get('month', TRUE) ?: date('Y-m');
+        if (!preg_match('/^\d{4}-\d{2}$/', $month)) {
+            $month = date('Y-m');
+        }
+        $data['selected_month'] = $month;
+        $data['expenses']       = $this->OperationsModel->getExpenses($month);
+        $data['templates']      = $this->OperationsModel->getRecurringTemplates();
+        $data['summary']        = $this->OperationsModel->getMonthlySummary($month, $this->currentUserId, $this->currentRoleId);
+        $this->load->view('home/expenses_list', $data);
+    }
+
+    public function addExpense()
+    {
+        $title       = trim((string)$this->input->post('title', TRUE));
+        $category    = trim((string)$this->input->post('category', TRUE)) ?: 'General';
+        $expenseType = $this->input->post('expense_type', TRUE) === 'monthly_recurring' ? 'monthly_recurring' : 'daily';
+        $amount      = (float)$this->input->post('amount');
+        $date        = $this->input->post('expense_date', TRUE) ?: date('Y-m-d');
+        $isTemplate  = (int)$this->input->post('save_as_template') === 1 ? 1 : 0;
+        $notes       = trim((string)$this->input->post('notes', TRUE));
+
+        if ($title === '' || $amount <= 0) {
+            $this->session->set_flashdata('flashError', 'Expense title and positive amount are required.');
+            redirect(base_url('Admin/expenses'));
+            return;
+        }
+
+        // Save actual expense entry for the month
+        $this->OperationsModel->addExpense([
+            'title'                 => $title,
+            'category'              => $category,
+            'expense_type'          => $expenseType,
+            'amount'                => $amount,
+            'expense_date'          => $date,
+            'is_recurring_template' => 0,
+            'notes'                 => $notes,
+            'recorded_by'           => $this->currentUserId,
+        ]);
+
+        // Optionally also save as a recurring monthly template
+        if ($isTemplate === 1 && $expenseType === 'monthly_recurring') {
+            $this->OperationsModel->addExpense([
+                'title'                 => $title,
+                'category'              => $category,
+                'expense_type'          => 'monthly_recurring',
+                'amount'                => $amount,
+                'expense_date'          => $date,
+                'is_recurring_template' => 1,
+                'notes'                 => $notes,
+                'recorded_by'           => $this->currentUserId,
+            ]);
+        }
+
+        $this->session->set_flashdata('flashSuccess', 'Expense recorded.');
+        redirect(base_url('Admin/expenses?month=' . substr($date, 0, 7)));
+    }
+
+    public function applyRecurringExpenses()
+    {
+        $month = $this->input->post('month', TRUE) ?: date('Y-m');
+        $count = $this->OperationsModel->applyRecurringForMonth($month, $this->currentUserId);
+        $this->session->set_flashdata('flashSuccess', "Applied {$count} recurring monthly expense(s) to {$month}.");
+        redirect(base_url('Admin/expenses?month=' . $month));
+    }
+
+    public function deleteExpense($id)
+    {
+        $month = $this->input->get('month', TRUE) ?: date('Y-m');
+        $this->OperationsModel->deleteExpense($id);
+        $this->session->set_flashdata('flashSuccess', 'Expense deleted.');
+        redirect(base_url('Admin/expenses?month=' . $month));
     }
 }

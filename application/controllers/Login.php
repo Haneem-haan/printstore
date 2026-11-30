@@ -4,15 +4,16 @@ class Login extends CI_Controller {
 
     public function __construct() {
         parent::__construct();
-        date_default_timezone_set('Asia/Kolkata');
+        date_default_timezone_set('Asia/Qatar');
         $this->load->helper(array('form', 'url'));
         $this->load->library(array('session', 'form_validation'));
         $this->load->model('LoginModel');
     }
 
     public function index() {
-        if ($this->session->userdata('signed_in') && (int)$this->session->userdata('role_id') === 1) {
-            redirect(base_url('Admin'));
+        if ($this->session->userdata('signed_in')) {
+            $roleId = (int)$this->session->userdata('role_id');
+            redirect(base_url($roleId === 1 ? 'Admin' : 'Operations'));
             return;
         }
         $this->load->view('auth/login');
@@ -25,13 +26,14 @@ class Login extends CI_Controller {
         $login = $this->LoginModel->checkUser($username, $password);
         if ($login) {
             $this->session->sess_regenerate(TRUE);
-            $this->session->set_userdata('role_id', (int)$login->role_id);
-            $this->session->set_userdata('user_id', $login->id);
+            $roleId = (int)$login->role_id;
+            $this->session->set_userdata('role_id', $roleId);
+            $this->session->set_userdata('user_id', (int)$login->id);
             $this->session->set_userdata('user_name', $login->name);
             $this->session->set_userdata('signed_in', TRUE);
-            redirect(base_url('Admin'));
+            redirect(base_url($roleId === 1 ? 'Admin' : 'Operations'));
         } else {
-            $this->session->set_flashdata('error', 'Email/Username or Password Incorrect');
+            $this->session->set_flashdata('error', 'Username or Password Incorrect');
             redirect(base_url('login'));
         }
     }

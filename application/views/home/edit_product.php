@@ -70,7 +70,7 @@
                                         <h5 class="bg-light p-2 fw-bold">Pricing & Printing Logic</h5>
                                     </div>
 
-                                    <div class="col-md-4">
+                                    <div class="col-md-3">
                                         <label class="fw-bold">Pricing Type *</label>
                                         <select name="pricing_type" id="pricing_type" class="form-select" required onchange="togglePricingFields()">
                                             <option value="fixed" <?= ($product_details['pricing_type'] == 'fixed') ? 'selected' : '' ?>>Fixed Price (e.g., Mugs, T-Shirts)</option>
@@ -78,13 +78,27 @@
                                         </select>
                                     </div>
 
-                                    <div class="col-md-4">
+                                    <div class="col-md-3">
+                                        <label class="fw-bold">Pricing Unit *</label>
+                                        <select name="pricing_unit" class="form-select" required>
+                                            <option value="piece" <?= (($product_details['pricing_unit'] ?? 'piece') == 'piece') ? 'selected' : '' ?>>Per Piece / Pack</option>
+                                            <option value="sqm" <?= (($product_details['pricing_unit'] ?? 'piece') == 'sqm') ? 'selected' : '' ?>>Per Sq. Meter (Large Format)</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="col-md-3">
                                         <label class="fw-bold">Minimum Order Quantity (MOQ) *</label>
                                         <input type="number" name="moq" class="form-control" min="1" required
                                                value="<?= $product_details['moq'] ?? 1 ?>">
                                     </div>
 
-                                    <div class="col-md-4">
+                                    <div class="col-md-3">
+                                        <label class="fw-bold">Production Cost (QAR)</label>
+                                        <input type="number" step="0.01" min="0" name="base_cost" class="form-control" placeholder="0.00"
+                                               value="<?= $product_details['base_cost'] ?? '0.00' ?>">
+                                    </div>
+
+                                    <div class="col-md-4 mt-3">
                                         <label class="fw-bold">Turnaround Time</label>
                                         <input type="text" name="turnaround_time" class="form-control" placeholder="e.g., 2-3 business days"
                                                value="<?= htmlspecialchars($product_details['turnaround_time'] ?? '') ?>">

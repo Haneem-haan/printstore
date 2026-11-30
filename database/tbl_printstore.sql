@@ -1,4 +1,4 @@
--- PRINTSTORE SQL Export for InfinityFree / Hostinger
+-- PRINTSTORE Complete SQL Export (Storefront + Operations + Accounting)
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 SET NAMES utf8mb4;
 
@@ -47,6 +47,55 @@ CREATE TABLE `ci_sessions` (
   `data` text DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+
+DROP TABLE IF EXISTS `daily_sales`;
+CREATE TABLE `daily_sales` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `sale_number` varchar(50) NOT NULL,
+  `sale_date` date NOT NULL,
+  `customer_name` varchar(150) NOT NULL,
+  `customer_phone` varchar(50) DEFAULT NULL,
+  `service_id` int(11) DEFAULT NULL,
+  `service_name` varchar(255) NOT NULL,
+  `specifications` text DEFAULT NULL,
+  `width_m` decimal(10,2) DEFAULT NULL,
+  `height_m` decimal(10,2) DEFAULT NULL,
+  `quantity` int(11) NOT NULL DEFAULT 1,
+  `unit_price` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `addon_price` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `total_amount` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `production_cost` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `payment_method` enum('cash','card','bank_transfer','credit') NOT NULL DEFAULT 'cash',
+  `payment_status` enum('paid','partial','unpaid') NOT NULL DEFAULT 'paid',
+  `job_status` enum('pending','designing','printing','completed','cancelled') NOT NULL DEFAULT 'pending',
+  `created_by` int(11) NOT NULL,
+  `created_by_role_id` int(11) NOT NULL,
+  `assigned_designer_id` int(11) DEFAULT NULL,
+  `notes` text DEFAULT NULL,
+  `created_at` datetime DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `sale_number` (`sale_number`),
+  KEY `idx_sale_date` (`sale_date`),
+  KEY `idx_created_by` (`created_by`),
+  KEY `idx_designer` (`assigned_designer_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+DROP TABLE IF EXISTS `expenses`;
+CREATE TABLE `expenses` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `title` varchar(200) NOT NULL,
+  `category` varchar(100) NOT NULL DEFAULT 'General',
+  `expense_type` enum('daily','monthly_recurring') NOT NULL DEFAULT 'daily',
+  `amount` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `expense_date` date NOT NULL,
+  `is_recurring_template` tinyint(1) NOT NULL DEFAULT 0,
+  `notes` text DEFAULT NULL,
+  `recorded_by` int(11) NOT NULL,
+  `created_at` datetime DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_expense_date` (`expense_date`),
+  KEY `idx_expense_type` (`expense_type`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 DROP TABLE IF EXISTS `order_items`;
 CREATE TABLE `order_items` (
@@ -120,8 +169,10 @@ CREATE TABLE `products` (
   `product_type` varchar(100) DEFAULT NULL,
   `slug` varchar(255) DEFAULT NULL,
   `pricing_type` enum('fixed','tiered') DEFAULT 'fixed',
+  `pricing_unit` enum('piece','sqm') NOT NULL DEFAULT 'piece',
   `price` decimal(10,2) DEFAULT 0.00,
   `discount_price` decimal(10,2) DEFAULT 0.00,
+  `base_cost` decimal(10,2) NOT NULL DEFAULT 0.00,
   `moq` int(11) DEFAULT 1,
   `turnaround_time` varchar(100) DEFAULT NULL,
   `main_image` varchar(255) DEFAULT NULL,
@@ -150,11 +201,11 @@ CREATE TABLE `products` (
   UNIQUE KEY `slug` (`slug`)
 ) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-INSERT INTO `products` (`id`, `category_id`, `product_name`, `product_type`, `slug`, `pricing_type`, `price`, `discount_price`, `moq`, `turnaround_time`, `main_image`, `requires_file_upload`, `paper_type`, `size`, `color`, `material`, `short_description`, `description`, `seo_focus_keyword`, `seo_title`, `seo_slug`, `seo_description`, `seo_keywords`, `meta_robots`, `canonical_url`, `schema_markup`, `og_title`, `og_description`, `og_image`, `status`, `created_at`, `updated_at`) VALUES ('1', '1', 'MUG', 'MUGS CUSTOM', 'mug', 'fixed', '20.00', '20.00', '1', '1-2 HOURS', '1055750364a45922ee1937974f31699c.jpeg', '1', 'Ceramic', '21 x 7 CM', 'White', 'NORMAL PACKING , PREMIUM PACKING , GIST PACKING ', 'Custom Mug ', '<p>Custom Mug Custom Mug Custom Mug Custom Mug Custom Mug Custom Mug Custom Mug Custom Mug Custom Mug??</p>', 'mug printing in qatar', 'White Mug', 'mug', 'Its a mug printing', 'HEJJEJEE', 'index, follow', '', '', 'HESHS', 'This is og ', '6ce95f56855659e13119b2de61faa00b.jpg', '1', '2026-07-02 21:24:54', '2026-07-02 21:24:54');
-INSERT INTO `products` (`id`, `category_id`, `product_name`, `product_type`, `slug`, `pricing_type`, `price`, `discount_price`, `moq`, `turnaround_time`, `main_image`, `requires_file_upload`, `paper_type`, `size`, `color`, `material`, `short_description`, `description`, `seo_focus_keyword`, `seo_title`, `seo_slug`, `seo_description`, `seo_keywords`, `meta_robots`, `canonical_url`, `schema_markup`, `og_title`, `og_description`, `og_image`, `status`, `created_at`, `updated_at`) VALUES ('2', '1', 'MUG', 'MUGS CUSTOM', 'mugs', 'fixed', '20.00', '20.00', '1', '1-2 HOURS', '04fad6fc7dc1a1e7813b4fd10a3d0f56.jpeg', '1', 'Ceramic', '21 x 7 CM', 'White', 'NORMAL PACKING , PREMIUM PACKING , GIST PACKING ', 'Custom Mug ', '', 'mug printing in qatar', 'White Mug', 'mugs', 'Its a mug printing', 'HEJJEJEE', 'index, follow', '', '', 'HESHS', 'This is og ', '025ce9e1e48a1a60189134e314c20647.jpg', '1', '2026-07-02 21:27:26', '2026-07-02 21:27:26');
-INSERT INTO `products` (`id`, `category_id`, `product_name`, `product_type`, `slug`, `pricing_type`, `price`, `discount_price`, `moq`, `turnaround_time`, `main_image`, `requires_file_upload`, `paper_type`, `size`, `color`, `material`, `short_description`, `description`, `seo_focus_keyword`, `seo_title`, `seo_slug`, `seo_description`, `seo_keywords`, `meta_robots`, `canonical_url`, `schema_markup`, `og_title`, `og_description`, `og_image`, `status`, `created_at`, `updated_at`) VALUES ('3', '1', 'MUG WHITE', 'MUGS CUSTOM', 'mug-whites', 'fixed', '62.00', '60.00', '1', '', '43bb89a574ead672415845aa468a5f3a.jpeg', '1', 'Ceramic', '21 x 7 CM', 'White', 'NORMAL PACKING , PREMIUM PACKING , GIST PACKING ', 'shoooshoooshoooshoooshoooshoooshooo', '<p>parafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffa</p>', 'mug printing in qatar', 'Best Mug Printing iN qatar', 'mug-whites', 'Hiiiii', 'He', 'index, follow', '', '', 'HESHS', 'Jiiiii', '8300a0d07c8e013a9419cce062428932.png', '1', '2026-07-02 21:35:29', '2026-07-02 21:35:29');
-INSERT INTO `products` (`id`, `category_id`, `product_name`, `product_type`, `slug`, `pricing_type`, `price`, `discount_price`, `moq`, `turnaround_time`, `main_image`, `requires_file_upload`, `paper_type`, `size`, `color`, `material`, `short_description`, `description`, `seo_focus_keyword`, `seo_title`, `seo_slug`, `seo_description`, `seo_keywords`, `meta_robots`, `canonical_url`, `schema_markup`, `og_title`, `og_description`, `og_image`, `status`, `created_at`, `updated_at`) VALUES ('4', '1', 'MUG WHITE', 'MUGS CUSTOM', 'mug-whitesfws', 'fixed', '62.00', '60.00', '1', '', 'e95d519f6a91a497462fca4c4b4f40ca.jpeg', '1', 'Ceramic', '21 x 7 CM', 'White', 'NORMAL PACKING , PREMIUM PACKING , GIST PACKING ', 'shoooshoooshoooshoooshoooshoooshooo', '', 'mug printing in qatar', 'Best Mug Printing iN qatar', 'mug-whitesfws', 'Hiiiii', 'He', 'index, follow', '', '', 'HESHS', 'Jiiiii', '0178b8b691a9906520b5461006676e04.png', '1', '2026-07-02 21:36:01', '2026-07-02 21:36:01');
-INSERT INTO `products` (`id`, `category_id`, `product_name`, `product_type`, `slug`, `pricing_type`, `price`, `discount_price`, `moq`, `turnaround_time`, `main_image`, `requires_file_upload`, `paper_type`, `size`, `color`, `material`, `short_description`, `description`, `seo_focus_keyword`, `seo_title`, `seo_slug`, `seo_description`, `seo_keywords`, `meta_robots`, `canonical_url`, `schema_markup`, `og_title`, `og_description`, `og_image`, `status`, `created_at`, `updated_at`) VALUES ('5', '1', 'MUG WHITE', 'fge hgfdrshf', 'mug-bvcxhfc', 'tiered', '55.00', '50.00', '1', '1-2 HOURS', 'cbb6cd97ee1ff15b919d14741531f5bc.jpeg', '1', 'Ceramic', '21 x 7 CM', 'White', 'NORMAL PACKING , PREMIUM PACKING , GIST PACKING ', '                                                ngc                        ', '<p>fwsafs</p>', 'hfd', 'hfd', 'mug-bvcxhfc', 'hfd', 'hfd', 'index, follow', '', '', 'bfdshfds', 'gdshgdshgds', 'b15fc07b1eaff338d80d8a5d0416cae6.jpg', '1', '2026-07-02 21:39:49', '2026-07-04 20:57:32');
+INSERT INTO `products` (`id`, `category_id`, `product_name`, `product_type`, `slug`, `pricing_type`, `pricing_unit`, `price`, `discount_price`, `base_cost`, `moq`, `turnaround_time`, `main_image`, `requires_file_upload`, `paper_type`, `size`, `color`, `material`, `short_description`, `description`, `seo_focus_keyword`, `seo_title`, `seo_slug`, `seo_description`, `seo_keywords`, `meta_robots`, `canonical_url`, `schema_markup`, `og_title`, `og_description`, `og_image`, `status`, `created_at`, `updated_at`) VALUES ('1', '1', 'MUG', 'MUGS CUSTOM', 'mug', 'fixed', 'piece', '20.00', '20.00', '0.00', '1', '1-2 HOURS', '1055750364a45922ee1937974f31699c.jpeg', '1', 'Ceramic', '21 x 7 CM', 'White', 'NORMAL PACKING , PREMIUM PACKING , GIST PACKING ', 'Custom Mug ', '<p>Custom Mug Custom Mug Custom Mug Custom Mug Custom Mug Custom Mug Custom Mug Custom Mug Custom Mug??</p>', 'mug printing in qatar', 'White Mug', 'mug', 'Its a mug printing', 'HEJJEJEE', 'index, follow', '', '', 'HESHS', 'This is og ', '6ce95f56855659e13119b2de61faa00b.jpg', '1', '2026-07-02 21:24:54', '2026-07-02 21:24:54');
+INSERT INTO `products` (`id`, `category_id`, `product_name`, `product_type`, `slug`, `pricing_type`, `pricing_unit`, `price`, `discount_price`, `base_cost`, `moq`, `turnaround_time`, `main_image`, `requires_file_upload`, `paper_type`, `size`, `color`, `material`, `short_description`, `description`, `seo_focus_keyword`, `seo_title`, `seo_slug`, `seo_description`, `seo_keywords`, `meta_robots`, `canonical_url`, `schema_markup`, `og_title`, `og_description`, `og_image`, `status`, `created_at`, `updated_at`) VALUES ('2', '1', 'MUG', 'MUGS CUSTOM', 'mugs', 'fixed', 'piece', '20.00', '20.00', '0.00', '1', '1-2 HOURS', '04fad6fc7dc1a1e7813b4fd10a3d0f56.jpeg', '1', 'Ceramic', '21 x 7 CM', 'White', 'NORMAL PACKING , PREMIUM PACKING , GIST PACKING ', 'Custom Mug ', '', 'mug printing in qatar', 'White Mug', 'mugs', 'Its a mug printing', 'HEJJEJEE', 'index, follow', '', '', 'HESHS', 'This is og ', '025ce9e1e48a1a60189134e314c20647.jpg', '1', '2026-07-02 21:27:26', '2026-07-02 21:27:26');
+INSERT INTO `products` (`id`, `category_id`, `product_name`, `product_type`, `slug`, `pricing_type`, `pricing_unit`, `price`, `discount_price`, `base_cost`, `moq`, `turnaround_time`, `main_image`, `requires_file_upload`, `paper_type`, `size`, `color`, `material`, `short_description`, `description`, `seo_focus_keyword`, `seo_title`, `seo_slug`, `seo_description`, `seo_keywords`, `meta_robots`, `canonical_url`, `schema_markup`, `og_title`, `og_description`, `og_image`, `status`, `created_at`, `updated_at`) VALUES ('3', '1', 'MUG WHITE', 'MUGS CUSTOM', 'mug-whites', 'fixed', 'piece', '62.00', '60.00', '0.00', '1', '', '43bb89a574ead672415845aa468a5f3a.jpeg', '1', 'Ceramic', '21 x 7 CM', 'White', 'NORMAL PACKING , PREMIUM PACKING , GIST PACKING ', 'shoooshoooshoooshoooshoooshoooshooo', '<p>parafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffaparafafaffa</p>', 'mug printing in qatar', 'Best Mug Printing iN qatar', 'mug-whites', 'Hiiiii', 'He', 'index, follow', '', '', 'HESHS', 'Jiiiii', '8300a0d07c8e013a9419cce062428932.png', '1', '2026-07-02 21:35:29', '2026-07-02 21:35:29');
+INSERT INTO `products` (`id`, `category_id`, `product_name`, `product_type`, `slug`, `pricing_type`, `pricing_unit`, `price`, `discount_price`, `base_cost`, `moq`, `turnaround_time`, `main_image`, `requires_file_upload`, `paper_type`, `size`, `color`, `material`, `short_description`, `description`, `seo_focus_keyword`, `seo_title`, `seo_slug`, `seo_description`, `seo_keywords`, `meta_robots`, `canonical_url`, `schema_markup`, `og_title`, `og_description`, `og_image`, `status`, `created_at`, `updated_at`) VALUES ('4', '1', 'MUG WHITE', 'MUGS CUSTOM', 'mug-whitesfws', 'fixed', 'piece', '62.00', '60.00', '0.00', '1', '', 'e95d519f6a91a497462fca4c4b4f40ca.jpeg', '1', 'Ceramic', '21 x 7 CM', 'White', 'NORMAL PACKING , PREMIUM PACKING , GIST PACKING ', 'shoooshoooshoooshoooshoooshoooshooo', '', 'mug printing in qatar', 'Best Mug Printing iN qatar', 'mug-whitesfws', 'Hiiiii', 'He', 'index, follow', '', '', 'HESHS', 'Jiiiii', '0178b8b691a9906520b5461006676e04.png', '1', '2026-07-02 21:36:01', '2026-07-02 21:36:01');
+INSERT INTO `products` (`id`, `category_id`, `product_name`, `product_type`, `slug`, `pricing_type`, `pricing_unit`, `price`, `discount_price`, `base_cost`, `moq`, `turnaround_time`, `main_image`, `requires_file_upload`, `paper_type`, `size`, `color`, `material`, `short_description`, `description`, `seo_focus_keyword`, `seo_title`, `seo_slug`, `seo_description`, `seo_keywords`, `meta_robots`, `canonical_url`, `schema_markup`, `og_title`, `og_description`, `og_image`, `status`, `created_at`, `updated_at`) VALUES ('5', '1', 'MUG WHITE', 'fge hgfdrshf', 'mug-bvcxhfc', 'tiered', 'piece', '55.00', '50.00', '0.00', '1', '1-2 HOURS', 'cbb6cd97ee1ff15b919d14741531f5bc.jpeg', '1', 'Ceramic', '21 x 7 CM', 'White', 'NORMAL PACKING , PREMIUM PACKING , GIST PACKING ', '                                                ngc                        ', '<p>fwsafs</p>', 'hfd', 'hfd', 'mug-bvcxhfc', 'hfd', 'hfd', 'index, follow', '', '', 'bfdshfds', 'gdshgdshgds', 'b15fc07b1eaff338d80d8a5d0416cae6.jpg', '1', '2026-07-02 21:39:49', '2026-07-04 20:57:32');
 
 DROP TABLE IF EXISTS `site_settings`;
 CREATE TABLE `site_settings` (
@@ -2539,9 +2590,11 @@ CREATE TABLE `tbl_users` (
   `status` int(11) NOT NULL DEFAULT 1,
   `name` varchar(100) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 
 INSERT INTO `tbl_users` (`id`, `user_id`, `user_name`, `password`, `role_id`, `status`, `name`) VALUES ('1', '1', 'admin', '$2y$10$6B3ppO56JtnuIvfD/MNd2ufEQVwcoe/SlVe9doGneJw2xrDdEG10O', '1', '1', 'Admin');
+INSERT INTO `tbl_users` (`id`, `user_id`, `user_name`, `password`, `role_id`, `status`, `name`) VALUES ('3', '2', 'designer', '$2y$10$FbM6OTUZYhQwlDXajlg27uAmKAiLhj/wZJqu/NGwwLDRokiaaWMEq', '2', '1', 'Lead Designer');
+INSERT INTO `tbl_users` (`id`, `user_id`, `user_name`, `password`, `role_id`, `status`, `name`) VALUES ('4', '3', 'counter', '$2y$10$c8p.MFMGgJ0x2.EDN.BJT.0LFE03yQscj3ddQyDPjXF2Ml.Zqm5DC', '3', '1', 'Counter Staff');
 
 DROP TABLE IF EXISTS `tbl_week_programme`;
 CREATE TABLE `tbl_week_programme` (

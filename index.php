@@ -38,6 +38,57 @@
 
 /*
  *---------------------------------------------------------------
+ * LOAD OPTIONAL .env FILE (SERVER SECRETS, UNTRACKED IN GIT)
+ *---------------------------------------------------------------
+ */
+	$envFile = __DIR__ . DIRECTORY_SEPARATOR . '.env';
+	if (is_file($envFile) && is_readable($envFile))
+	{
+		$envLines = file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+		if (is_array($envLines))
+		{
+			foreach ($envLines as $envLine)
+			{
+				$envLine = trim($envLine);
+				if ($envLine === '' || $envLine[0] === '#')
+				{
+					continue;
+				}
+				$eqPos = strpos($envLine, '=');
+				if ($eqPos === FALSE)
+				{
+					continue;
+				}
+				$envName = trim(substr($envLine, 0, $eqPos));
+				if (strpos($envName, 'export ') === 0)
+				{
+					$envName = trim(substr($envName, 7));
+				}
+				if ($envName === '')
+				{
+					continue;
+				}
+				$envVal = trim(substr($envLine, $eqPos + 1));
+				$len = strlen($envVal);
+				if ($len >= 2 && (($envVal[0] === '"' && $envVal[$len - 1] === '"') || ($envVal[0] === "'" && $envVal[$len - 1] === "'")))
+				{
+					$envVal = substr($envVal, 1, -1);
+				}
+				if (getenv($envName) === FALSE && ! array_key_exists($envName, $_SERVER) && ! array_key_exists($envName, $_ENV))
+				{
+					if (function_exists('putenv'))
+					{
+						@putenv($envName.'='.$envVal);
+					}
+					$_ENV[$envName] = $envVal;
+					$_SERVER[$envName] = $envVal;
+				}
+			}
+		}
+	}
+
+/*
+ *---------------------------------------------------------------
  * APPLICATION ENVIRONMENT
  *---------------------------------------------------------------
  *

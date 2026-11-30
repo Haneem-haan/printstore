@@ -83,13 +83,28 @@ $query_builder = TRUE;
 |   - Hostinger hPanel: hostname = 'localhost', port = 3306,
 |                       username/password/database from hPanel -> Databases
 */
+$psEnv = function ($key, $default = '', $allowEmpty = FALSE) {
+	$val = getenv($key);
+	if ($val === FALSE) {
+		if (array_key_exists($key, $_ENV)) {
+			$val = $_ENV[$key];
+		} elseif (array_key_exists($key, $_SERVER)) {
+			$val = $_SERVER[$key];
+		}
+	}
+	if ($val === FALSE || (!$allowEmpty && $val === '')) {
+		return $default;
+	}
+	return $val;
+};
+
 $db['default'] = array(
 	'dsn'	=> '',
-	'hostname' => getenv('DB_HOST') ?: 'localhost',
-	'port'     => (int)(getenv('DB_PORT') ?: 3307),
-	'username' => getenv('DB_USER') ?: 'root',
-	'password' => getenv('DB_PASS') !== false ? getenv('DB_PASS') : '',
-	'database' => getenv('DB_NAME') ?: 'tbl_printstore',
+	'hostname' => $psEnv('DB_HOST', 'localhost'),
+	'port'     => (int) $psEnv('DB_PORT', 3307),
+	'username' => $psEnv('DB_USER', 'root'),
+	'password' => $psEnv('DB_PASS', '', TRUE),
+	'database' => $psEnv('DB_NAME', 'tbl_printstore'),
 	'dbdriver' => 'mysqli',
 	'dbprefix' => '',
 	'pconnect' => FALSE,

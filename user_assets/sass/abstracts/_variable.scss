@@ -1,0 +1,73 @@
+:root {    
+  /* Font Family Variable */
+  --heading-font: "Plus Jakarta Sans", sans-serif;
+  --body-font: "Gabarito", sans-serif;
+  
+  /* Font Size Variable Start */
+  --heading-one: clamp(2.5rem, -0.0733rem + 4.5vw, 3.625rem); 
+  --heading-two: clamp(2rem, 0.7133rem + 2.8846vw, 3rem); 
+  --heading-three: clamp(1.5rem, 0.3353rem + 2.1661vw, 1.75rem); 
+  --heading-four: clamp(1.25rem, 0.5569rem + 1.444vw, 1.375rem); 
+  --heading-five: 1.125rem; 
+  --heading-six: 1.125rem;
+
+
+  /* ================= BRAND COLORS ================= */
+
+  /* Main Orange Theme */
+  --main-h: 24;
+  --main-s: 95%;
+  --main-l: 53%;
+  --main: var(--main-h) var(--main-s) var(--main-l);
+
+
+  /* Secondary Dark Orange */
+  --main-two-h: 20;
+  --main-two-s: 85%;
+  --main-two-l: 30%;
+  --main-two: var(--main-two-h) var(--main-two-s) var(--main-two-l);
+
+
+  /* Basic Colors */
+  --white: 0 0% 100%;
+  --black: 0 0% 13%;
+  --body: 0 0% 48%;
+
+
+  /* Additional Accent Colors */
+  --primary-new: 24 95% 53%;
+  --secondary-new: 35 95% 55%;
+
+
+  /* Text Colors */
+  --heading-color: var(--black);
+  --body-color: var(--body);
+
+
+  /* Transform */
+  --translate-x-50: translateX(-50%); 
+  --translate-y-50: translateY(-50%); 
+
+
+  /* ================= SPACING ================= */
+
+  @each $property, $value in $spaces {
+    --size-#{$property}: #{$value};
+  }
+
+
+  /* ================= COLORS ================= */
+
+  @each $color, $shades in $colors {
+    @each $shade, $value in $shades {
+      --#{$color}-#{$shade}: #{$value};
+    }
+  }
+
+
+  /* ================= FONT SIZES ================= */
+
+  @each $property, $value in $font-sizes {
+    --font-#{$property}: #{$value};
+  }  
+}

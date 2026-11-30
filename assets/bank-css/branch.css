@@ -1,0 +1,52 @@
+.accountnumC{
+	margin-left: 30%;
+    color: red;
+}
+.customerSpan{
+	color: black;
+font-size: medium;
+}
+.customerContent{
+	margin-left: 30%;
+	color: black;
+}
+.branchCustomer{
+	display: flex;
+    width: 10%;
+}
+.btnRight{
+	float: right!important;
+/*	display: flex!important;*/
+}
+/*View Profile Account Holder*/
+.profileview{
+    width: 80%;
+    margin: auto;
+    /* border: 1px; */
+    border: 1px solid #e9ecef;
+    border-radius: 5px;
+    padding: 33px;
+}
+.btnClr{
+    color: black !important;
+}
+label.error{
+    color:red;
+}
+.creditstyle{
+	padding: .5px .5px !important;
+}
+.addsale{
+	background-color: rgb(64 173 233 / 18%)!important;
+	margin-bottom: 10px;
+}
+.addsalecol{
+	margin-top:10px;
+}
+.addsalename{
+	display: flex !important;
+}
+.paymentbutton{
+	    width: 50px!important;
+    height: 20px !important;
+}

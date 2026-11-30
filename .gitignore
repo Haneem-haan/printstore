@@ -1,0 +1,17 @@
+# CodeIgniter runtime caches, sessions, and logs
+application/cache/session/*
+!application/cache/session/index.html
+application/logs/*
+!application/logs/index.html
+
+# Customer uploaded artwork
+uploads/artwork/*
+!uploads/artwork/index.html
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+.env

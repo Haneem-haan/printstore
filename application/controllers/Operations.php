@@ -60,8 +60,12 @@ class Operations extends Staff_Controller {
     }
 
     public function addSale() {
-        $serviceId = (int)$this->input->post('service_id');
-        $price     = (float)$this->input->post('price');
+        $serviceId     = (int)$this->input->post('service_id');
+        $price         = (float)$this->input->post('price');
+        $rawPayMethod  = strtolower(trim((string)$this->input->post('payment_method', TRUE)));
+        $paymentMethod = in_array($rawPayMethod, ['bank_transfer', 'upi', 'upi_bank'], true)
+            ? 'bank_transfer'
+            : 'cash';
 
         $serviceName = '';
         if ($serviceId > 0) {
@@ -101,7 +105,7 @@ class Operations extends Staff_Controller {
             'addon_price'          => 0,
             'total_amount'         => $price,
             'production_cost'      => 0,
-            'payment_method'       => 'cash',
+            'payment_method'       => $paymentMethod,
             'payment_status'       => 'paid',
             'job_status'           => 'completed',
             // Strict server-side attribution & automatic timestamp
@@ -112,7 +116,8 @@ class Operations extends Staff_Controller {
             'created_at'           => $nowTs,
         ]);
 
-        $this->session->set_flashdata('flashSuccess', "Bill #{$saleNumber} ({$serviceName} - QAR " . number_format($price, 2) . ") saved.");
+        $payLabel = $paymentMethod === 'bank_transfer' ? 'UPI / Bank Transfer' : 'Cash';
+        $this->session->set_flashdata('flashSuccess', "Bill #{$saleNumber} ({$serviceName} - QAR " . number_format($price, 2) . " via {$payLabel}) saved.");
         redirect(base_url('Operations/sales?month=' . date('Y-m')));
     }
 

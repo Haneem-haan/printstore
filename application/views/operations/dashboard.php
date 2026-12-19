@@ -21,30 +21,39 @@
             <?php endif; ?>
 
             <div class="row g-3 mb-4">
-                <div class="col-md-4">
-                    <div class="card card-animate">
+                <div class="col-xl-3 col-md-6">
+                    <div class="card card-animate mb-0">
                         <div class="card-body">
-                            <p class="text-uppercase fw-medium text-muted mb-2">My Today's Sales</p>
+                            <p class="text-uppercase fw-medium text-muted mb-2 fs-12">My Today's Sales</p>
                             <h3 class="mb-0">QAR <?php echo number_format($summary['today_revenue'], 2); ?></h3>
                             <small class="text-muted"><?php echo (int)$summary['today_jobs']; ?> job(s) today</small>
                         </div>
                     </div>
                 </div>
-                <div class="col-md-4">
-                    <div class="card card-animate">
+                <div class="col-xl-3 col-md-6">
+                    <div class="card card-animate mb-0">
                         <div class="card-body">
-                            <p class="text-uppercase fw-medium text-muted mb-2">My Monthly Revenue</p>
+                            <p class="text-uppercase fw-medium text-muted mb-2 fs-12">My Monthly Revenue</p>
                             <h3 class="mb-0 text-primary">QAR <?php echo number_format($summary['monthly_revenue'], 2); ?></h3>
-                            <small class="text-muted">Month: <?php echo htmlspecialchars($selected_month); ?></small>
+                            <small class="text-muted">Month: <?php echo htmlspecialchars($selected_month); ?> (<?php echo (int)$summary['monthly_jobs']; ?> bill(s))</small>
                         </div>
                     </div>
                 </div>
-                <div class="col-md-4">
-                    <div class="card card-animate">
+                <div class="col-xl-3 col-md-6">
+                    <div class="card card-animate mb-0 border-start border-3 border-success">
                         <div class="card-body">
-                            <p class="text-uppercase fw-medium text-muted mb-2">My Monthly Jobs</p>
-                            <h3 class="mb-0"><?php echo (int)$summary['monthly_jobs']; ?></h3>
-                            <a href="<?php echo base_url('Operations/sales?month=' . urlencode($selected_month)); ?>" class="fs-12 text-decoration-underline">View All My Jobs</a>
+                            <p class="text-uppercase fw-medium text-muted mb-2 fs-12">Liquid Cash Received</p>
+                            <h3 class="mb-0 text-success">QAR <?php echo number_format($summary['monthly_cash'] ?? 0, 2); ?></h3>
+                            <small class="text-muted">Today: QAR <?php echo number_format($summary['today_cash'] ?? 0, 2); ?></small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="card card-animate mb-0 border-start border-3 border-info">
+                        <div class="card-body">
+                            <p class="text-uppercase fw-medium text-muted mb-2 fs-12">UPI / Bank Transfer</p>
+                            <h3 class="mb-0 text-info">QAR <?php echo number_format($summary['monthly_upi_bank'] ?? 0, 2); ?></h3>
+                            <small class="text-muted">Today: QAR <?php echo number_format($summary['today_upi_bank'] ?? 0, 2); ?></small>
                         </div>
                     </div>
                 </div>
@@ -66,11 +75,14 @@
                                     <th>Service</th>
                                     <th>Qty</th>
                                     <th>Total (QAR)</th>
+                                    <th>Payment Mode</th>
                                     <th>Status</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php if (!empty($sales)): foreach ($sales as $s): ?>
+                                <?php if (!empty($sales)): foreach ($sales as $s):
+                                    $isUpiBank = in_array(strtolower((string)($s->payment_method ?? 'cash')), ['bank_transfer', 'upi'], true);
+                                ?>
                                 <tr>
                                     <td><strong><?php echo htmlspecialchars($s->sale_number); ?></strong></td>
                                     <td><?php echo date('d M Y', strtotime($s->sale_date)); ?></td>
@@ -78,10 +90,17 @@
                                     <td><?php echo htmlspecialchars($s->service_name); ?></td>
                                     <td><?php echo (int)$s->quantity; ?></td>
                                     <td class="fw-semibold">QAR <?php echo number_format((float)$s->total_amount, 2); ?></td>
+                                    <td>
+                                        <?php if ($isUpiBank): ?>
+                                            <span class="badge bg-info-subtle text-info">UPI / Bank Transfer</span>
+                                        <?php else: ?>
+                                            <span class="badge bg-success-subtle text-success">Cash</span>
+                                        <?php endif; ?>
+                                    </td>
                                     <td><span class="badge bg-warning-subtle text-warning"><?php echo ucfirst($s->job_status); ?></span></td>
                                 </tr>
                                 <?php endforeach; else: ?>
-                                <tr><td colspan="7" class="text-center text-muted py-4">No sales or assigned jobs yet for this month.</td></tr>
+                                <tr><td colspan="8" class="text-center text-muted py-4">No sales or assigned jobs yet for this month.</td></tr>
                                 <?php endif; ?>
                             </tbody>
                         </table>

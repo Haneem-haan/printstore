@@ -102,8 +102,11 @@ class OperationsModel extends CI_Model {
     public function getMonthlySummary($monthYyyyMm, $userId, $roleId) {
         $today = date('Y-m-d');
 
-        // Today's sales
-        $this->db->select('COALESCE(SUM(total_amount),0) AS rev, COUNT(*) AS cnt')
+        // Today's sales (including Liquid Cash vs UPI / Bank Transfer)
+        $this->db->select("COALESCE(SUM(total_amount),0) AS rev,
+                           COALESCE(SUM(CASE WHEN payment_method = 'cash' THEN total_amount ELSE 0 END),0) AS cash_rev,
+                           COALESCE(SUM(CASE WHEN payment_method IN ('bank_transfer','upi') THEN total_amount ELSE 0 END),0) AS upi_bank_rev,
+                           COUNT(*) AS cnt")
                  ->from('daily_sales')
                  ->where('sale_date', $today)
                  ->where('job_status !=', 'cancelled');
@@ -112,8 +115,12 @@ class OperationsModel extends CI_Model {
         }
         $todayRow = $this->db->get()->row();
 
-        // Monthly sales
-        $this->db->select('COALESCE(SUM(total_amount),0) AS rev, COALESCE(SUM(production_cost),0) AS cost, COUNT(*) AS cnt')
+        // Monthly sales (including Liquid Cash vs UPI / Bank Transfer)
+        $this->db->select("COALESCE(SUM(total_amount),0) AS rev,
+                           COALESCE(SUM(CASE WHEN payment_method = 'cash' THEN total_amount ELSE 0 END),0) AS cash_rev,
+                           COALESCE(SUM(CASE WHEN payment_method IN ('bank_transfer','upi') THEN total_amount ELSE 0 END),0) AS upi_bank_rev,
+                           COALESCE(SUM(production_cost),0) AS cost,
+                           COUNT(*) AS cnt")
                  ->from('daily_sales')
                  ->where("DATE_FORMAT(sale_date, '%Y-%m') =", $monthYyyyMm)
                  ->where('job_status !=', 'cancelled');
@@ -123,10 +130,14 @@ class OperationsModel extends CI_Model {
         $monthRow = $this->db->get()->row();
 
         $summary = [
-            'today_revenue'   => (float)($todayRow->rev ?? 0),
-            'today_jobs'      => (int)($todayRow->cnt ?? 0),
-            'monthly_revenue' => (float)($monthRow->rev ?? 0),
-            'monthly_jobs'    => (int)($monthRow->cnt ?? 0),
+            'today_revenue'    => (float)($todayRow->rev ?? 0),
+            'today_cash'       => (float)($todayRow->cash_rev ?? 0),
+            'today_upi_bank'   => (float)($todayRow->upi_bank_rev ?? 0),
+            'today_jobs'       => (int)($todayRow->cnt ?? 0),
+            'monthly_revenue'  => (float)($monthRow->rev ?? 0),
+            'monthly_cash'     => (float)($monthRow->cash_rev ?? 0),
+            'monthly_upi_bank' => (float)($monthRow->upi_bank_rev ?? 0),
+            'monthly_jobs'     => (int)($monthRow->cnt ?? 0),
         ];
 
         // Financial breakdown (Admin only)

@@ -24,7 +24,7 @@
             <?php endif; ?>
 
             <div class="row g-3 mb-4">
-                <div class="col-md-4">
+                <div class="col-md-3 col-sm-6">
                     <div class="card mb-0">
                         <div class="card-body">
                             <p class="text-muted text-uppercase fs-12 mb-1">Today's <?php echo $is_admin ? 'Total' : 'My'; ?> Bills</p>
@@ -33,7 +33,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3 col-sm-6">
                     <div class="card mb-0">
                         <div class="card-body">
                             <p class="text-muted text-uppercase fs-12 mb-1">Monthly <?php echo $is_admin ? 'Total' : 'My'; ?> Revenue (<?php echo htmlspecialchars($selected_month); ?>)</p>
@@ -42,12 +42,21 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-md-4">
-                    <div class="card mb-0">
+                <div class="col-md-3 col-sm-6">
+                    <div class="card mb-0 border-start border-3 border-success">
                         <div class="card-body">
-                            <p class="text-muted text-uppercase fs-12 mb-1">Logged In As</p>
-                            <h5 class="mb-0"><?php echo htmlspecialchars($this->session->userdata('user_name')); ?></h5>
-                            <small class="text-success">Date &amp; timestamp added automatically</small>
+                            <p class="text-muted text-uppercase fs-12 mb-1">Liquid Cash (<?php echo htmlspecialchars($selected_month); ?>)</p>
+                            <h4 class="mb-0 text-success">QAR <?php echo number_format($summary['monthly_cash'] ?? 0, 2); ?></h4>
+                            <small class="text-muted">Today: QAR <?php echo number_format($summary['today_cash'] ?? 0, 2); ?></small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="card mb-0 border-start border-3 border-info">
+                        <div class="card-body">
+                            <p class="text-muted text-uppercase fs-12 mb-1">UPI / Bank Transfer (<?php echo htmlspecialchars($selected_month); ?>)</p>
+                            <h4 class="mb-0 text-info">QAR <?php echo number_format($summary['monthly_upi_bank'] ?? 0, 2); ?></h4>
+                            <small class="text-muted">Today: QAR <?php echo number_format($summary['today_upi_bank'] ?? 0, 2); ?></small>
                         </div>
                     </div>
                 </div>
@@ -63,8 +72,11 @@
                 </div>
                 <div class="card-body">
                     <form method="POST" action="<?php echo base_url('Operations/addSale'); ?>">
+                        <?php if ($this->config->item('csrf_protection')): ?>
+                            <input type="hidden" name="<?php echo $this->security->get_csrf_token_name(); ?>" value="<?php echo $this->security->get_csrf_hash(); ?>">
+                        <?php endif; ?>
                         <div class="row g-3 align-items-end">
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <label class="form-label">Product Name <span class="text-danger">*</span></label>
                                 <select name="service_id" id="opServiceId" class="form-select" required>
                                     <option value="">-- Select Product --</option>
@@ -80,9 +92,16 @@
                                     <?php endforeach; ?>
                                 </select>
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-3">
                                 <label class="form-label">Price (QAR) <span class="text-danger">*</span></label>
                                 <input type="number" step="0.01" min="0.01" name="price" id="opPrice" class="form-control" required placeholder="0.00">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Payment Mode <span class="text-danger">*</span></label>
+                                <select name="payment_method" id="opPaymentMethod" class="form-select" required>
+                                    <option value="cash">Cash (Liquid Cash)</option>
+                                    <option value="bank_transfer">UPI / Bank Transfer</option>
+                                </select>
                             </div>
                             <div class="col-md-2">
                                 <button type="submit" class="btn btn-primary w-100">Add Bill</button>
@@ -103,20 +122,30 @@
                                     <th>Date &amp; Time</th>
                                     <th>Product Name</th>
                                     <th>Price (QAR)</th>
+                                    <th>Payment Mode</th>
                                     <th>Added By</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php if (!empty($sales)): foreach ($sales as $s): ?>
+                                <?php if (!empty($sales)): foreach ($sales as $s):
+                                    $isUpiBank = in_array(strtolower((string)($s->payment_method ?? 'cash')), ['bank_transfer', 'upi'], true);
+                                ?>
                                 <tr>
                                     <td><strong><?php echo htmlspecialchars($s->sale_number); ?></strong></td>
                                     <td><small class="text-muted"><?php echo date('d M Y, h:i:s A', strtotime($s->created_at ?: $s->sale_date)); ?></small></td>
                                     <td><strong><?php echo htmlspecialchars($s->service_name); ?></strong></td>
                                     <td><strong class="text-primary">QAR <?php echo number_format((float)$s->total_amount, 2); ?></strong></td>
+                                    <td>
+                                        <?php if ($isUpiBank): ?>
+                                            <span class="badge bg-info-subtle text-info">UPI / Bank Transfer</span>
+                                        <?php else: ?>
+                                            <span class="badge bg-success-subtle text-success">Cash</span>
+                                        <?php endif; ?>
+                                    </td>
                                     <td><small><?php echo htmlspecialchars($s->creator_name ?? 'Staff'); ?></small></td>
                                 </tr>
                                 <?php endforeach; else: ?>
-                                <tr><td colspan="5" class="text-center text-muted py-4">No bills recorded for <?php echo htmlspecialchars($selected_month); ?>.</td></tr>
+                                <tr><td colspan="6" class="text-center text-muted py-4">No bills recorded for <?php echo htmlspecialchars($selected_month); ?>.</td></tr>
                                 <?php endif; ?>
                             </tbody>
                         </table>

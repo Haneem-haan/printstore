@@ -58,6 +58,37 @@
                 </div>
             </div>
 
+            <!-- Payment Mode Breakdown (Liquid Cash vs UPI / Bank Transfer) -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="card mb-0 border-start border-3 border-primary">
+                        <div class="card-body">
+                            <p class="text-uppercase fw-medium text-muted mb-1 fs-12">Total Collection (<?php echo htmlspecialchars($selected_month ?? date('Y-m')); ?>)</p>
+                            <h4 class="mb-0 text-primary">QAR <?php echo number_format($ops_summary['monthly_revenue'] ?? 0, 2); ?></h4>
+                            <small class="text-muted">Today Total: QAR <?php echo number_format($ops_summary['today_revenue'] ?? 0, 2); ?></small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card mb-0 border-start border-3 border-success">
+                        <div class="card-body">
+                            <p class="text-uppercase fw-medium text-muted mb-1 fs-12">Liquid Cash Received</p>
+                            <h4 class="mb-0 text-success">QAR <?php echo number_format($ops_summary['monthly_cash'] ?? 0, 2); ?></h4>
+                            <small class="text-muted">Today Liquid Cash: QAR <?php echo number_format($ops_summary['today_cash'] ?? 0, 2); ?></small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card mb-0 border-start border-3 border-info">
+                        <div class="card-body">
+                            <p class="text-uppercase fw-medium text-muted mb-1 fs-12">UPI / Bank Transfer Received</p>
+                            <h4 class="mb-0 text-info">QAR <?php echo number_format($ops_summary['monthly_upi_bank'] ?? 0, 2); ?></h4>
+                            <small class="text-muted">Today UPI / Bank: QAR <?php echo number_format($ops_summary['today_upi_bank'] ?? 0, 2); ?></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Staff Performance Breakdown (Admin Only) -->
             <div class="card mb-4">
                 <div class="card-header d-flex justify-content-between align-items-center">

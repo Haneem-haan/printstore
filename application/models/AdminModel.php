@@ -415,7 +415,7 @@ public function allProducts($postData = null, $type = '')
 	public function getCategory(){
 	$this->db->select('id, category_name');
     $this->db->from('categories');
-    $this->db->where('status', 'Active');
+    $this->db->where('status', 1);
     $query = $this->db->get();
     $result = $query->result();
 	return $result ;

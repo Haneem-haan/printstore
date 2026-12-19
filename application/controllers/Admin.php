@@ -695,8 +695,7 @@ public function editCategory()
 	
 	public function deleteCategory(){
 	    $id = $this->input->post('delete_work');
-		$data = array('status'=>'Deactive',
-					  );
+		$data = array('status' => 0);
 		$result = $this->AdminModel->editCategory($id,$data);
 		if($result==true){
 			$this->session->set_flashdata('flashSuccess','Category Deleted!');

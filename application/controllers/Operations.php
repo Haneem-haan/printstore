@@ -60,73 +60,60 @@ class Operations extends Staff_Controller {
     }
 
     public function addSale() {
-        $saleDate      = $this->input->post('sale_date', TRUE) ?: date('Y-m-d');
-        $customerName  = trim((string)$this->input->post('customer_name', TRUE));
-        $customerPhone = trim((string)$this->input->post('customer_phone', TRUE));
-        $serviceId     = (int)$this->input->post('service_id');
-        $customService = trim((string)$this->input->post('service_name_custom', TRUE));
-        $specs         = trim((string)$this->input->post('specifications', TRUE));
-        $widthM        = (float)$this->input->post('width_m');
-        $heightM       = (float)$this->input->post('height_m');
-        $qty           = max(1, (int)$this->input->post('quantity'));
-        $unitPrice     = (float)$this->input->post('unit_price');
-        $addonPrice    = (float)$this->input->post('addon_price');
-        $totalAmount   = (float)$this->input->post('total_amount');
-        $prodCost      = (float)$this->input->post('production_cost');
-        $payMethod     = $this->input->post('payment_method', TRUE) ?: 'cash';
-        $payStatus     = $this->input->post('payment_status', TRUE) ?: 'paid';
-        $designerId    = (int)$this->input->post('assigned_designer_id') ?: null;
-        $notes         = trim((string)$this->input->post('notes', TRUE));
+        $serviceId = (int)$this->input->post('service_id');
+        $price     = (float)$this->input->post('price');
 
-        $serviceName = $customService;
+        $serviceName = '';
         if ($serviceId > 0) {
-            $calc = $this->OperationsModel->calculateServicePrice($serviceId, $qty, $widthM, $heightM, $addonPrice);
-            if ($calc) {
-                $serviceName = $calc['service_name'];
-                if ($unitPrice <= 0) $unitPrice = $calc['unit_price'];
-                if ($totalAmount <= 0) $totalAmount = $calc['total_amount'];
+            $product = $this->db->where('id', $serviceId)->where('status', 1)->get('products')->row();
+            if ($product) {
+                $serviceName = $product->product_name;
+                if ($price <= 0) {
+                    $price = (!empty($product->discount_price) && (float)$product->discount_price > 0)
+                        ? (float)$product->discount_price
+                        : (float)$product->price;
+                }
             }
         }
 
-        if ($customerName === '' || $serviceName === '') {
-            $this->session->set_flashdata('flashError', 'Customer Name and Service are required.');
+        if ($serviceName === '' || $price <= 0) {
+            $this->session->set_flashdata('flashError', 'Please select a Product and enter a valid Price.');
             redirect(base_url('Operations/sales'));
             return;
         }
 
-        if ($totalAmount <= 0) {
-            $area = ($widthM > 0 && $heightM > 0) ? ($widthM * $heightM) : 1;
-            $totalAmount = ($unitPrice * $area * $qty) + $addonPrice;
-        }
+        $saleDate   = date('Y-m-d');
+        $nowTs      = date('Y-m-d H:i:s');
+        $saleNumber = 'BL-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -4));
 
-        $saleNumber = 'SL-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -4));
         $this->OperationsModel->addSale([
             'sale_number'          => $saleNumber,
             'sale_date'            => $saleDate,
-            'customer_name'        => $customerName,
-            'customer_phone'       => $customerPhone,
-            'service_id'           => $serviceId > 0 ? $serviceId : null,
+            'customer_name'        => 'Walk-in',
+            'customer_phone'       => '',
+            'service_id'           => $serviceId,
             'service_name'         => $serviceName,
-            'specifications'       => $specs,
-            'width_m'              => $widthM > 0 ? $widthM : null,
-            'height_m'             => $heightM > 0 ? $heightM : null,
-            'quantity'             => $qty,
-            'unit_price'           => $unitPrice,
-            'addon_price'          => $addonPrice,
-            'total_amount'         => $totalAmount,
-            'production_cost'      => $prodCost,
-            'payment_method'       => $payMethod,
-            'payment_status'       => $payStatus,
-            'job_status'           => 'pending',
-            // Strict server-side attribution from authenticated session
+            'specifications'       => '',
+            'width_m'              => null,
+            'height_m'             => null,
+            'quantity'             => 1,
+            'unit_price'           => $price,
+            'addon_price'          => 0,
+            'total_amount'         => $price,
+            'production_cost'      => 0,
+            'payment_method'       => 'cash',
+            'payment_status'       => 'paid',
+            'job_status'           => 'completed',
+            // Strict server-side attribution & automatic timestamp
             'created_by'           => $this->currentUserId,
             'created_by_role_id'   => $this->currentRoleId,
-            'assigned_designer_id' => $designerId,
-            'notes'                => $notes,
+            'assigned_designer_id' => null,
+            'notes'                => '',
+            'created_at'           => $nowTs,
         ]);
 
-        $this->session->set_flashdata('flashSuccess', "Sale #{$saleNumber} recorded and attributed to {$this->currentUserName}.");
-        redirect(base_url('Operations/sales?month=' . substr($saleDate, 0, 7)));
+        $this->session->set_flashdata('flashSuccess', "Bill #{$saleNumber} ({$serviceName} - QAR " . number_format($price, 2) . ") saved.");
+        redirect(base_url('Operations/sales?month=' . date('Y-m')));
     }
 
     public function updateSaleStatus() {

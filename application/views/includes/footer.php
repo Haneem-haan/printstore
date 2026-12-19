@@ -101,9 +101,6 @@
 
     <script src="<?php echo base_url(); ?>assets/js/pages/dashboard-projects.init.js"></script>
 
-	<!-- button right-->
-	 <script src="<?php echo base_url(); ?>assets/css/mainpage.js"></script>
-
     <!-- App js -->
     <script src="<?php echo base_url(); ?>assets/js/app.js"></script>
 

@@ -291,15 +291,18 @@
 
     <script src="<?php echo base_url(); ?>assets/js/pages/particles.app.js"></script>
 
-    <!-- password-addon init -->
-
-    <script src="<?php echo base_url(); ?>adminstyle/assets/js/pages/password-addon.init.js"></script>
-
-	<script src="<?php echo base_url(); ?>assets/vendor/jquery/jquery.min.js"></script>
-
-	<script src="<?php echo base_url(); ?>assets/borewell/jquery-validation/dist/jquery.validate.js"></script>
-
-	<script src="<?php echo base_url(); ?>assets/borewell/js/login.js"></script>
+    <!-- password-addon toggle -->
+    <script>
+    (function () {
+        var btn = document.getElementById('password-addon');
+        var input = document.getElementById('passwordinput');
+        if (btn && input) {
+            btn.addEventListener('click', function () {
+                input.type = input.type === 'password' ? 'text' : 'password';
+            });
+        }
+    })();
+    </script>
 
 	
 

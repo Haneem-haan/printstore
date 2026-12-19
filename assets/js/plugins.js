@@ -1,1 +1,10 @@
-(document.querySelectorAll("[toast-list]")||document.querySelectorAll("[data-choices]")||document.querySelectorAll("[data-provider]"))&&(document.writeln("<script type='text/javascript' src='https://cdn.jsdelivr.net/npm/toastify-js'><\/script>"),document.writeln("<script type='text/javascript' src='https://dev.login2.in/arafa_pappadam/assets/libs/choices.js/public/assets/scripts/choices.min.js'><\/script>"),document.writeln("<script type='text/javascript' src='https://dev.login2.in/arafa_pappadam/assets/libs/flatpickr/flatpickr.min.js'><\/script>"));
+(function () {
+    if (document.querySelectorAll("[data-provider]").length > 0) {
+        var cur = document.currentScript && document.currentScript.src;
+        var base = cur ? cur.replace(/assets\/js\/plugins\.js.*$/, "") : "";
+        var s = document.createElement("script");
+        s.src = base + "assets/libs/flatpickr/flatpickr.min.js";
+        s.defer = true;
+        document.head.appendChild(s);
+    }
+})();

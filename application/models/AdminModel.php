@@ -65,30 +65,36 @@ class AdminModel extends CI_Model {
 	}
  }
  public function addBanner($data){ 
-     $files = $_FILES;
-		if(!empty($files)){
-    	$cnt = count($_FILES['banner']['name']);
-		for ($j=0; $j<$cnt;$j++) 
-		{
-			if($_FILES['banner']['name'][$j]){
-			$filename 	= basename($_FILES['banner']['name'][$j]);
-            $tmp = explode('.', $filename);
-            $file_extension = end($tmp);
-            $ext 		= strtolower($file_extension);			
-            $image       = "banner".time().$j.'.'.$ext;		
-            $uploadfile 	= "assets/uploads/banner_images";
-            move_uploaded_file($_FILES["banner"]["tmp_name"][$j],  $uploadfile."/".$image);
-			$files=$image;
-			$docs_array=array(
-				'banner'=>$files,
-			);
-			$sql4=$this->db->insert('tbl_banner_images',$docs_array);
-			}
-		}
-		return true;
-	}	else{
-	    return false ;
+	if (empty($_FILES['banner']['name']) || !is_array($_FILES['banner']['name'])) {
+		return false;
 	}
+	$uploadDir = FCPATH . 'assets/uploads/banner_images/';
+	if (!is_dir($uploadDir)) {
+		mkdir($uploadDir, 0755, TRUE);
+	}
+	// Only real raster images are accepted; the stored name and extension are chosen by the server.
+	$allowed = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp'];
+	$saved = 0;
+	$cnt = count($_FILES['banner']['name']);
+	for ($j = 0; $j < $cnt; $j++) {
+		if (empty($_FILES['banner']['name'][$j]) || (int)$_FILES['banner']['error'][$j] !== UPLOAD_ERR_OK) {
+			continue;
+		}
+		$tmp = $_FILES['banner']['tmp_name'][$j];
+		if (!is_uploaded_file($tmp) || filesize($tmp) > 5 * 1024 * 1024) {
+			continue;
+		}
+		$info = @getimagesize($tmp);
+		if ($info === false || !isset($allowed[$info[2]])) {
+			continue;
+		}
+		$image = 'banner_' . bin2hex(random_bytes(12)) . '.' . $allowed[$info[2]];
+		if (move_uploaded_file($tmp, $uploadDir . $image)) {
+			$this->db->insert('tbl_banner_images', ['banner' => $image]);
+			$saved++;
+		}
+	}
+	return $saved > 0;
  }	
 public function getProductDetails($product_id)
 {

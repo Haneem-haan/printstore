@@ -18,3 +18,8 @@ Thumbs.db
 .idea/
 *.log
 .env
+
+# Database dumps (never commit data: it contains password hashes, sessions, customer details)
+*.sql
+*.sql.gz
+!application/migrations/sql/schema.sql

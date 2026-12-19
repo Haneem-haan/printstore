@@ -533,14 +533,11 @@ public function allProducts()
             mkdir($upload_path, 0755, TRUE);
         }
  
-        $new_name = 'cat_' . time() . '_' . uniqid() . '.' .
-            pathinfo($_FILES[$field_name]['name'], PATHINFO_EXTENSION);
- 
         $config = array(
             'upload_path'   => $upload_path,
             'allowed_types' => 'jpg|jpeg|png|webp',
             'max_size'      => 2048, // KB
-            'file_name'     => $new_name,
+            'encrypt_name'  => TRUE,
         );
  
         $this->upload->initialize($config);
@@ -653,43 +650,22 @@ public function editCategory()
     // =========================
     // IMAGE: COLORED
     // =========================
-    if (!empty($_FILES['category_image_colored']['name'])) {
-
-        if (!empty($currentCategory->category_image_colored) &&
-            file_exists($uploadPath . $currentCategory->category_image_colored)) {
-            unlink($uploadPath . $currentCategory->category_image_colored);
+    // Both images go through the validated upload helper (jpg/png/webp only, server-chosen name).
+    foreach (['category_image_colored', 'category_image_backgroundless'] as $field) {
+        if (empty($_FILES[$field]['name'])) {
+            continue;
         }
-
-        $ext = pathinfo($_FILES['category_image_colored']['name'], PATHINFO_EXTENSION);
-        $colored_image = "category_colored_" . time() . '.' . $ext;
-
-        move_uploaded_file(
-            $_FILES["category_image_colored"]["tmp_name"],
-            $uploadPath . $colored_image
-        );
-
-        $data['category_image_colored'] = $colored_image;
-    }
-
-    // =========================
-    // IMAGE: BACKGROUNDLESS
-    // =========================
-    if (!empty($_FILES['category_image_backgroundless']['name'])) {
-
-        if (!empty($currentCategory->category_image_backgroundless) &&
-            file_exists($uploadPath . $currentCategory->category_image_backgroundless)) {
-            unlink($uploadPath . $currentCategory->category_image_backgroundless);
+        $newImage = $this->upload_category_image($field, TRUE);
+        if ($newImage === false) {
+            $this->session->set_flashdata('flashError', 'Category images must be JPG, PNG or WEBP (max 2 MB).');
+            redirect(base_url('Admin/category'));
+            return;
         }
-
-        $ext = pathinfo($_FILES['category_image_backgroundless']['name'], PATHINFO_EXTENSION);
-        $bg_image = "category_bg_" . time() . '.' . $ext;
-
-        move_uploaded_file(
-            $_FILES["category_image_backgroundless"]["tmp_name"],
-            $uploadPath . $bg_image
-        );
-
-        $data['category_image_backgroundless'] = $bg_image;
+        $oldImage = basename((string)($currentCategory->{$field} ?? ''));
+        if ($oldImage !== '' && is_file($uploadPath . $oldImage)) {
+            @unlink($uploadPath . $oldImage);
+        }
+        $data[$field] = $newImage;
     }
 
     // =========================

@@ -52,7 +52,16 @@
 
     <div class="col-md-6">
         <label class="fw-bold">Product Type</label>
-        <input type="text" name="product_type" class="form-control" placeholder="e.g. Mug, Flyer, Card">
+        <input type="text" name="product_type" list="psProductTypeOptions" class="form-control" placeholder="e.g. Standard Print, Large Format, Custom Apparel">
+        <datalist id="psProductTypeOptions">
+            <option value="Standard Print">
+            <option value="Large Format">
+            <option value="Photo Print">
+            <option value="Custom Apparel">
+            <option value="Packaging">
+            <option value="Corporate Gift">
+            <option value="Digital / NFC">
+        </datalist>
     </div>
 
     <div class="col-md-6">

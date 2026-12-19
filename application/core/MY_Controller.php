@@ -16,6 +16,13 @@ class Staff_Controller extends CI_Controller {
         $this->db->query("SET time_zone = '+03:00'");
         $this->load->helper(['url', 'form']);
         $this->load->library(['session', 'form_validation']);
+        if (!headers_sent()) {
+            header('X-Frame-Options: SAMEORIGIN');
+            header('X-Content-Type-Options: nosniff');
+            header('Referrer-Policy: strict-origin-when-cross-origin');
+            header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+            header('Cache-Control: no-store, no-cache, must-revalidate');
+        }
 
         $roleId = (int)$this->session->userdata('role_id');
         if (!$this->session->userdata('signed_in') || !in_array($roleId, [1, 2, 3], true)) {

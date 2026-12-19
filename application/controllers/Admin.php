@@ -62,63 +62,76 @@ class Admin extends Staff_Controller {
 
         $this->load->view('home/edit_product', $data);
     }
+    private function _safeUnlink($relativeDir, $filename)
+    {
+        $clean = basename(trim((string)$filename));
+        if ($clean === '' || $clean === '.' || $clean === '..') {
+            return false;
+        }
+        $baseDir = realpath(FCPATH . trim($relativeDir, '/\\'));
+        if ($baseDir === false) {
+            return false;
+        }
+        $target = realpath($baseDir . DIRECTORY_SEPARATOR . $clean);
+        if ($target !== false && strpos($target, $baseDir . DIRECTORY_SEPARATOR) === 0 && is_file($target)) {
+            return @unlink($target);
+        }
+        return false;
+    }
+
     public function deleteImageAjax()
 {
-    $type  = $this->input->post('type');
-    $id    = $this->input->post('id');
-    $image = $this->input->post('image');
+    $type  = trim((string)$this->input->post('type', TRUE));
+    $id    = (int)$this->input->post('id');
 
     $this->load->model('AdminModel');
 
     $product = $this->AdminModel->getProductDetails($id);
 
-    if (!$product) {
-        echo json_encode(['status'=>false,'message'=>'Product not found']);
-        return;
-    }
-
     // ================= MAIN IMAGE =================
-    if ($type == 'main') {
-
-        if (!empty($product['main_image'])) {
-            unlink(FCPATH.'uploads/products/'.$product['main_image']);
+    if ($type === 'main') {
+        if (!$product) {
+            echo json_encode(['status' => false, 'message' => 'Product not found']);
+            return;
         }
-
-        $this->db->where('id',$id)
-                 ->update('products',['main_image'=>'']);
-
-        echo json_encode(['status'=>true]);
+        if (!empty($product['main_image'])) {
+            $this->_safeUnlink('uploads/products', $product['main_image']);
+        }
+        $this->db->where('id', $id)->update('products', ['main_image' => '']);
+        echo json_encode(['status' => true]);
         return;
     }
 
     // ================= OG IMAGE =================
-    if ($type == 'og') {
-
-        if (!empty($product['og_image'])) {
-            unlink(FCPATH.'uploads/products_og/'.$product['og_image']);
+    if ($type === 'og') {
+        if (!$product) {
+            echo json_encode(['status' => false, 'message' => 'Product not found']);
+            return;
         }
-
-        $this->db->where('id',$id)
-                 ->update('products',['og_image'=>'']);
-
-        echo json_encode(['status'=>true]);
+        if (!empty($product['og_image'])) {
+            $this->_safeUnlink('uploads/products_og', $product['og_image']);
+        }
+        $this->db->where('id', $id)->update('products', ['og_image' => '']);
+        echo json_encode(['status' => true]);
         return;
     }
 
     // ================= GALLERY IMAGE =================
-    if ($type == 'gallery') {
-
-        $this->db->where('id',$id)->delete('product_gallery');
-
-        if (!empty($image)) {
-            unlink(FCPATH.'uploads/products/'.$image);
+    if ($type === 'gallery') {
+        $imgRow = $this->db->where('id', $id)->get('product_gallery')->row_array();
+        if (!$imgRow) {
+            echo json_encode(['status' => false, 'message' => 'Image not found']);
+            return;
         }
-
-        echo json_encode(['status'=>true]);
+        if (!empty($imgRow['image'])) {
+            $this->_safeUnlink('uploads/products', $imgRow['image']);
+        }
+        $this->db->where('id', $id)->delete('product_gallery');
+        echo json_encode(['status' => true]);
         return;
     }
 
-    echo json_encode(['status'=>false,'message'=>'Invalid type']);
+    echo json_encode(['status' => false, 'message' => 'Invalid type']);
 }
 	public function addProject()
 	{
@@ -1108,9 +1121,9 @@ public function editCategory()
 }
 public function deleteGalleryImageAjax()
 {
-    $id = $this->input->post('id');
+    $id = (int)$this->input->post('id');
 
-    if (empty($id)) {
+    if ($id <= 0) {
         echo json_encode([
             'status' => false,
             'message' => 'Invalid request'
@@ -1131,12 +1144,9 @@ public function deleteGalleryImageAjax()
         return;
     }
 
-    // File path
-    $filePath = FCPATH . 'uploads/products/' . $img['image'];
-
-    // Delete file from server
-    if (!empty($img['image']) && file_exists($filePath)) {
-        unlink($filePath);
+    // Safe contained unlink
+    if (!empty($img['image'])) {
+        $this->_safeUnlink('uploads/products', $img['image']);
     }
 
     // Delete DB record

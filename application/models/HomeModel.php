@@ -3,22 +3,42 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 class HomeModel extends CI_Model {
 
+    private static $cachedCategories = null;
+
+    /**
+     * Fetch active categories with their active products using 2 queries total
+     * (eliminates N+1 queries) and memoizes per request.
+     */
     public function getAllCategory() {
+        if (self::$cachedCategories !== null) {
+            return self::$cachedCategories;
+        }
+
         $categories = $this->db
             ->where('status', 1)
             ->order_by('sort_order', 'ASC')
             ->get('categories')
             ->result();
 
-        foreach ($categories as &$category) {
-            $category->products = $this->db
-                ->select('id, product_name, slug, main_image, price, discount_price, moq, pricing_type')
-                ->where('category_id', $category->id)
+        $productsByCategory = [];
+        if (!empty($categories)) {
+            $allProducts = $this->db
+                ->select('id, category_id, product_name, product_type, slug, main_image, price, discount_price, moq, pricing_type, pricing_unit')
                 ->where('status', 1)
                 ->order_by('product_name', 'ASC')
                 ->get('products')
                 ->result();
+
+            foreach ($allProducts as $prod) {
+                $productsByCategory[(int)$prod->category_id][] = $prod;
+            }
         }
+
+        foreach ($categories as &$category) {
+            $category->products = $productsByCategory[(int)$category->id] ?? [];
+        }
+
+        self::$cachedCategories = $categories;
         return $categories;
     }
 
@@ -96,6 +116,7 @@ class HomeModel extends CI_Model {
         if ($keyword !== '') {
             $this->db->group_start()
                      ->like('p.product_name', $keyword)
+                     ->or_like('p.product_type', $keyword)
                      ->or_like('p.short_description', $keyword)
                      ->or_like('c.category_name', $keyword)
                      ->group_end();

@@ -211,6 +211,68 @@
 <!-- main js -->
 <script src="<?php echo base_url() ;?>user_assets/js/main.js"></script>
 
+<script>
+(function () {
+    var csrfName = <?= json_encode($this->security->get_csrf_token_name()); ?>;
+    var csrfFallback = <?= json_encode($this->security->get_csrf_hash()); ?>;
+    var csrfCookie = <?= json_encode($this->config->item('csrf_cookie_name')); ?>;
+    function getCsrfToken() {
+        var m = document.cookie.match(new RegExp('(?:^|;\\s*)' + csrfCookie.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '=([^;]+)'));
+        return m ? decodeURIComponent(m[1]) : csrfFallback;
+    }
+    function ensureFormCsrf(form) {
+        if (!form || (form.getAttribute('method') || '').toUpperCase() !== 'POST') return;
+        var input = form.querySelector('input[name="' + csrfName + '"]');
+        if (!input) {
+            input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = csrfName;
+            form.appendChild(input);
+        }
+        input.value = getCsrfToken();
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('form').forEach(ensureFormCsrf);
+    });
+    document.addEventListener('submit', function (e) {
+        ensureFormCsrf(e.target);
+    }, true);
+    if (window.jQuery && jQuery.ajaxPrefilter) {
+        jQuery.ajaxPrefilter(function (options) {
+            if (!options.type || options.type.toUpperCase() === 'GET') return;
+            var token = getCsrfToken();
+            if (options.data instanceof FormData) {
+                if (!options.data.has(csrfName)) options.data.append(csrfName, token);
+            } else if (typeof options.data === 'string') {
+                if (options.data.indexOf(csrfName + '=') === -1) {
+                    options.data += (options.data ? '&' : '') + encodeURIComponent(csrfName) + '=' + encodeURIComponent(token);
+                }
+            } else if (!options.data) {
+                options.data = encodeURIComponent(csrfName) + '=' + encodeURIComponent(token);
+            }
+        });
+    }
+    if (window.fetch) {
+        var origFetch = window.fetch;
+        window.fetch = function (resource, init) {
+            init = init || {};
+            var method = (init.method || 'GET').toUpperCase();
+            if (method !== 'GET' && method !== 'HEAD') {
+                var token = getCsrfToken();
+                if (init.body instanceof FormData) {
+                    if (!init.body.has(csrfName)) init.body.append(csrfName, token);
+                } else if (init.body instanceof URLSearchParams) {
+                    if (!init.body.has(csrfName)) init.body.append(csrfName, token);
+                } else if (typeof init.body === 'string' && init.body.indexOf(csrfName + '=') === -1) {
+                    init.body += (init.body ? '&' : '') + encodeURIComponent(csrfName) + '=' + encodeURIComponent(token);
+                }
+            }
+            return origFetch.call(this, resource, init);
+        };
+    }
+})();
+</script>
+
 <a href="https://wa.me/97431166554?text=Hello%20PRINTSTORE%21%20I%20would%20like%20to%20enquire%20about%20your%20printing%20services." target="_blank" rel="noopener" style="position:fixed;bottom:24px;right:24px;z-index:9999;background:#25D366;color:#fff;padding:12px 20px;border-radius:50px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.22);text-decoration:none;display:inline-flex;align-items:center;gap:8px;"><i class="ph-fill ph-whatsapp-logo tw-text-2xl"></i> WhatsApp Us</a>
 </body>
 

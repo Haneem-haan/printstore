@@ -137,6 +137,9 @@
                                 <div class="p-2 mt-4">
 
                                     <form id="adminLoginForm"  action="<?php echo base_url(); ?>login/verifyUser" method="post">
+                                        <?php if ($this->config->item('csrf_protection')): ?>
+                                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
+                                        <?php endif; ?>
 
 
 

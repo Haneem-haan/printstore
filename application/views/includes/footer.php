@@ -115,6 +115,50 @@
 <!--sweet alert-->
 <script src="<?php echo base_url(); ?>assets/sweet-alert/sweetalert.min.js"></script>
 
+<script>
+(function () {
+    var csrfName = <?= json_encode($this->security->get_csrf_token_name()); ?>;
+    var csrfFallback = <?= json_encode($this->security->get_csrf_hash()); ?>;
+    var csrfCookie = <?= json_encode($this->config->item('csrf_cookie_name')); ?>;
+    function getCsrfToken() {
+        var m = document.cookie.match(new RegExp('(?:^|;\\s*)' + csrfCookie.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '=([^;]+)'));
+        return m ? decodeURIComponent(m[1]) : csrfFallback;
+    }
+    function ensureFormCsrf(form) {
+        if (!form || (form.getAttribute('method') || '').toUpperCase() !== 'POST') return;
+        var input = form.querySelector('input[name="' + csrfName + '"]');
+        if (!input) {
+            input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = csrfName;
+            form.appendChild(input);
+        }
+        input.value = getCsrfToken();
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('form').forEach(ensureFormCsrf);
+    });
+    document.addEventListener('submit', function (e) {
+        ensureFormCsrf(e.target);
+    }, true);
+    if (window.jQuery && jQuery.ajaxPrefilter) {
+        jQuery.ajaxPrefilter(function (options) {
+            if (!options.type || options.type.toUpperCase() === 'GET') return;
+            var token = getCsrfToken();
+            if (options.data instanceof FormData) {
+                if (!options.data.has(csrfName)) options.data.append(csrfName, token);
+            } else if (typeof options.data === 'string') {
+                if (options.data.indexOf(encodeURIComponent(csrfName) + '=') === -1 && options.data.indexOf(csrfName + '=') === -1) {
+                    options.data += (options.data ? '&' : '') + encodeURIComponent(csrfName) + '=' + encodeURIComponent(token);
+                }
+            } else if (!options.data) {
+                options.data = encodeURIComponent(csrfName) + '=' + encodeURIComponent(token);
+            }
+        });
+    }
+})();
+</script>
+
 <script type="text/javascript">
     $(document).ready(function () {
 		var currURL="<?php echo base_url(); ?>";

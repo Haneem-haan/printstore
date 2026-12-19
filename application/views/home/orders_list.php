@@ -33,6 +33,7 @@
                                 <tr>
                                     <th>Order #</th>
                                     <th>Type</th>
+                                    <th>Payment Method</th>
                                     <th>Customer</th>
                                     <th>Items &amp; Options</th>
                                     <th>Total (QAR)</th>
@@ -46,6 +47,14 @@
                                     <td><strong><?php echo htmlspecialchars($ord->order_number); ?></strong></td>
                                     <td><span class="badge bg-<?php echo $ord->order_type === 'quote' ? 'info' : 'primary'; ?>"><?php echo strtoupper($ord->order_type); ?></span></td>
                                     <td>
+                                        <?php
+                                        $pm = strtolower((string)($ord->payment_method ?? 'bank_transfer'));
+                                        $pmBadge = ['card' => 'primary', 'cash' => 'success', 'bank_transfer' => 'warning text-dark'][$pm] ?? 'secondary';
+                                        $pmText = ['card' => 'CARD', 'cash' => 'CASH', 'bank_transfer' => 'BANK TRANSFER'][$pm] ?? strtoupper(str_replace('_', ' ', $pm));
+                                        ?>
+                                        <span class="badge bg-<?php echo $pmBadge; ?>"><?php echo htmlspecialchars($pmText); ?></span>
+                                    </td>
+                                    <td>
                                         <strong><?php echo htmlspecialchars($ord->customer_name); ?></strong><br>
                                         <small>Tel: <?php echo htmlspecialchars($ord->customer_phone); ?></small><br>
                                         <?php if (!empty($ord->customer_email)): ?><small><?php echo htmlspecialchars($ord->customer_email); ?></small><br><?php endif; ?>
@@ -56,6 +65,9 @@
                                             <div class="mb-1 pb-1 border-bottom">
                                                 <strong><?php echo htmlspecialchars($item->product_name); ?></strong> &times; <?php echo (int)$item->quantity; ?>
                                                 (QAR <?php echo number_format((float)$item->line_total, 2); ?>)
+                                                <?php if (!empty($item->product_type)): ?>
+                                                    <span class="badge bg-light text-dark border ms-1"><?php echo htmlspecialchars($item->product_type); ?></span>
+                                                <?php endif; ?>
                                                 <?php if (!empty($item->options_summary)): ?>
                                                     <br><small class="text-muted"><?php echo htmlspecialchars($item->options_summary); ?></small>
                                                 <?php endif; ?>
@@ -82,7 +94,7 @@
                                     <td><small><?php echo date('d M Y H:i', strtotime($ord->created_at)); ?></small></td>
                                 </tr>
                                 <?php endforeach; else: ?>
-                                <tr><td colspan="7" class="text-center text-muted py-4">No orders or quotes yet.</td></tr>
+                                <tr><td colspan="8" class="text-center text-muted py-4">No orders or quotes yet.</td></tr>
                                 <?php endif; ?>
                             </tbody>
                         </table>

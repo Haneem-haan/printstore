@@ -20,11 +20,11 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 
 // **************************** Smooth Scroll js Start ****************************
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother, ScrollToPlugin);
-if ($("#smooth-wrapper").length && $("#smooth-content").length) {
+if ($("#smooth-wrapper").length && $("#smooth-content").length && window.innerWidth >= 992) {
   ScrollSmoother.create({
-    smooth: 2.35,
-    effects: true,
-    smoothTouch: 0.15,
+    smooth: 0.65,
+    effects: false,
+    smoothTouch: 0,
     ignoreMobileResize: true,
   });
 }
@@ -100,24 +100,26 @@ var cursorSmalls = document.querySelectorAll(".cursor-small");
 var cursorBigs = document.querySelectorAll(".cursor-big");
 
 // Move cursor
-body.addEventListener("mousemove", function (event) {
-  gsap.to(cursor, {
-    x: event.x,
-    y: event.y,
-    duration: 1.5,
-    delay: 0.1,
-    visibility: "visible",
-    ease: "expo.out",
-  });
+const isTouchDevice = window.matchMedia("(pointer: coarse)").matches || ("ontouchstart" in window);
+if (!isTouchDevice && cursor && dot && typeof gsap.quickTo === "function") {
+  const xCursor = gsap.quickTo(cursor, "x", { duration: 0.28, ease: "power3.out" });
+  const yCursor = gsap.quickTo(cursor, "y", { duration: 0.28, ease: "power3.out" });
+  const xDot = gsap.quickTo(dot, "x", { duration: 0.12, ease: "power3.out" });
+  const yDot = gsap.quickTo(dot, "y", { duration: 0.12, ease: "power3.out" });
+  let cursorShown = false;
 
-  gsap.to(dot, {
-    x: event.x,
-    y: event.y,
-    duration: 1,
-    visibility: "visible",
-    ease: "expo.out",
-  });
-});
+  body.addEventListener("mousemove", function (event) {
+    if (!cursorShown) {
+      cursor.style.visibility = "visible";
+      dot.style.visibility = "visible";
+      cursorShown = true;
+    }
+    xCursor(event.clientX);
+    yCursor(event.clientY);
+    xDot(event.clientX);
+    yDot(event.clientY);
+  }, { passive: true });
+}
 
 // Small Cursor
 cursorSmalls.forEach((cursorSmall) => {

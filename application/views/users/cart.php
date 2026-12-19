@@ -58,6 +58,9 @@
                                             <a href="<?= base_url('product/' . ($item['slug'] ?: $item['product_id'])); ?>" class="fw-bold text-heading hover-text-main-600 text-decoration-none d-block">
                                                 <?= htmlspecialchars($item['product_name']); ?>
                                             </a>
+                                            <?php if (!empty($item['product_type'])): ?>
+                                                <span class="badge bg-light text-dark border me-1" style="font-size:10px;"><?= htmlspecialchars($item['product_type']); ?></span>
+                                            <?php endif; ?>
                                             <?php if ($moq > 1): ?>
                                                 <small class="text-neutral-500">Min Order: <?= $moq; ?> pcs</small>
                                             <?php endif; ?>
@@ -112,7 +115,7 @@
                     <div class="text-end">
                         <div class="h4 fw-bold tw-mb-3">Total: <span id="psGrandTotal" class="text-main-600">QAR <?= number_format($grandTotal, 2); ?></span></div>
                         <div class="d-flex flex-wrap tw-gap-3 justify-content-end">
-                            <a href="<?= base_url('checkout'); ?>" class="btn bg-main-two-600 hover-bg-animation hover-bg-animation-main-600"><span class="btn-text">Proceed to Checkout (Bank Transfer)</span></a>
+                            <a href="<?= base_url('checkout'); ?>" class="btn bg-main-two-600 hover-bg-animation hover-bg-animation-main-600"><span class="btn-text">Proceed to Checkout</span></a>
                             <a id="psCartWhatsappBtn" href="<?= htmlspecialchars($summary['whatsapp_url']); ?>" target="_blank" rel="noopener" class="btn" style="background:#25D366;color:#fff;border-radius:50px;">
                                 <i class="ph-fill ph-whatsapp-logo tw-me-1"></i> Order Cart via WhatsApp
                             </a>

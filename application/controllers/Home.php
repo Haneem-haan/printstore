@@ -12,6 +12,32 @@ class Home extends CI_Controller {
         $this->load->model('HomeModel');
         $this->load->model('SettingsModel');
         $this->load->model('OrderModel');
+        $this->_sendSecurityHeaders();
+    }
+
+    private function _sendSecurityHeaders() {
+        $this->output->set_header('X-Frame-Options: SAMEORIGIN');
+        $this->output->set_header('X-Content-Type-Options: nosniff');
+        $this->output->set_header('Referrer-Policy: strict-origin-when-cross-origin');
+        $this->output->set_header('Permissions-Policy: geolocation=(), microphone=(), camera=()');
+    }
+
+    private function _checkRateLimit($bucket, $maxAttempts = 10, $windowSeconds = 300) {
+        $key = 'rl_' . $bucket;
+        $now = time();
+        $hits = $this->session->userdata($key);
+        if (!is_array($hits)) {
+            $hits = [];
+        }
+        $hits = array_values(array_filter($hits, function($ts) use ($now, $windowSeconds) {
+            return ($now - (int)$ts) < $windowSeconds;
+        }));
+        if (count($hits) >= $maxAttempts) {
+            return false;
+        }
+        $hits[] = $now;
+        $this->session->set_userdata($key, $hits);
+        return true;
     }
 
     private function _commonData() {
@@ -28,7 +54,7 @@ class Home extends CI_Controller {
     public function index() {
         $data = $this->_commonData();
         $data['banner_images']   = $this->HomeModel->getBanners();
-        $data['product_details'] = $this->HomeModel->getProductDetails();
+        $data['product_details'] = $this->HomeModel->getProductDetails(12);
         $data['blog_details']    = $this->HomeModel->getBlogs();
         $this->load->view('users/index', $data);
     }
@@ -97,7 +123,7 @@ class Home extends CI_Controller {
             show_404();
             return;
         }
-        $data['blog']        = $blog;
+        $data['blog']         = $blog;
         $data['recent_blogs'] = $this->HomeModel->getBlogs();
         $this->load->view('users/blog_details', $data);
     }
@@ -126,22 +152,28 @@ class Home extends CI_Controller {
     }
 
     public function postEnquiry() {
-        $name    = trim((string)$this->input->post('your-name', TRUE) ?: $this->input->post('name', TRUE));
-        $email   = trim((string)$this->input->post('your-email', TRUE) ?: $this->input->post('email', TRUE));
-        $subject = trim((string)$this->input->post('your-subject', TRUE) ?: $this->input->post('subject', TRUE));
-        $message = trim((string)$this->input->post('your-message', TRUE) ?: $this->input->post('message', TRUE));
+        if (!$this->_checkRateLimit('enquiry', 8, 300)) {
+            $this->session->set_flashdata('flashError', 'Too many requests. Please wait a few minutes or message us on WhatsApp.');
+            redirect($_SERVER['HTTP_REFERER'] ?? base_url('contact'));
+            return;
+        }
 
-        if ($name === '' || $email === '' || $message === '') {
-            $this->session->set_flashdata('flashError', 'Please fill in your name, email, and message.');
+        $name    = trim((string)($this->input->post('your-name', TRUE) ?: $this->input->post('name', TRUE)));
+        $email   = trim((string)($this->input->post('your-email', TRUE) ?: $this->input->post('email', TRUE)));
+        $subject = trim((string)($this->input->post('your-subject', TRUE) ?: $this->input->post('subject', TRUE)));
+        $message = trim((string)($this->input->post('your-message', TRUE) ?: $this->input->post('message', TRUE)));
+
+        if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || $message === '') {
+            $this->session->set_flashdata('flashError', 'Please enter a valid name, email address, and message.');
             redirect($_SERVER['HTTP_REFERER'] ?? base_url('contact'));
             return;
         }
 
         $this->HomeModel->addEnquiry([
-            'name'       => $name,
-            'email'      => $email,
-            'subject'    => $subject !== '' ? $subject : 'Website Enquiry',
-            'message'    => $message,
+            'name'       => mb_substr($name, 0, 100),
+            'email'      => mb_substr($email, 0, 100),
+            'subject'    => mb_substr($subject !== '' ? $subject : 'Website Enquiry', 0, 150),
+            'message'    => mb_substr($message, 0, 1500),
             'status'     => 'New',
             'is_deleted' => 'N',
             'created_at' => date('Y-m-d H:i:s'),
@@ -160,6 +192,12 @@ class Home extends CI_Controller {
     }
 
     public function submitQuote() {
+        if (!$this->_checkRateLimit('quote', 8, 300)) {
+            $this->session->set_flashdata('flashError', 'Too many quote requests. Please wait a few minutes or chat on WhatsApp.');
+            redirect(base_url('quote'));
+            return;
+        }
+
         $name    = trim((string)$this->input->post('customer_name', TRUE));
         $phone   = trim((string)$this->input->post('customer_phone', TRUE));
         $email   = trim((string)$this->input->post('customer_email', TRUE));
@@ -174,14 +212,20 @@ class Home extends CI_Controller {
             return;
         }
 
+        if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $this->session->set_flashdata('flashError', 'Please provide a valid email address.');
+            redirect(base_url('quote'));
+            return;
+        }
+
         $artworkFile = $this->_uploadArtwork('artwork');
-        $orderNumber = 'QT-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -4));
+        $orderNumber = 'QT-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(2)));
 
         $orderId = $this->OrderModel->createOrder([
             'order_number'     => $orderNumber,
-            'customer_name'    => $name,
-            'customer_phone'   => $phone,
-            'customer_email'   => $email,
+            'customer_name'    => mb_substr($name, 0, 150),
+            'customer_phone'   => mb_substr($phone, 0, 50),
+            'customer_email'   => mb_substr($email, 0, 150),
             'delivery_address' => '',
             'notes'            => $notes,
             'order_type'       => 'quote',
@@ -190,7 +234,8 @@ class Home extends CI_Controller {
             'status'           => 'pending',
         ], [[
             'product_id'      => 0,
-            'product_name'    => $prod,
+            'product_name'    => mb_substr($prod, 0, 255),
+            'product_type'    => 'Custom Quote',
             'quantity'        => $qty,
             'unit_price'      => 0,
             'line_total'      => 0,
@@ -207,17 +252,22 @@ class Home extends CI_Controller {
         }
     }
 
-    private function _resolveProductPricing($product, $requestedQty) {
+    /**
+     * Authoritative pricing engine handling fixed, tiered, per-piece, and per-sqm products.
+     */
+    private function _resolveProductPricing($product, $requestedQty, $widthM = 0.0, $heightM = 0.0) {
         $moq = max(1, (int)($product->moq ?: 1));
         $qty = max($moq, (int)$requestedQty);
+        $pricingUnit = (($product->pricing_unit ?? 'piece') === 'sqm') ? 'sqm' : 'piece';
 
-        $unitPrice = (!empty($product->discount_price) && (float)$product->discount_price > 0)
+        $basePrice = (!empty($product->discount_price) && (float)$product->discount_price > 0 && ((float)$product->price <= 0 || (float)$product->discount_price < (float)$product->price))
             ? (float)$product->discount_price
             : (float)$product->price;
 
+        $unitPrice = max(0.0, $basePrice);
+
         if (($product->pricing_type ?? 'fixed') === 'tiered') {
             $tiers = $this->HomeModel->getProductTierPrices($product->id);
-            // Sort highest min_qty first so overlapping tier ranges pick the most specific bulk tier
             usort($tiers, function($a, $b) {
                 return (int)$b->min_qty <=> (int)$a->min_qty;
             });
@@ -225,17 +275,66 @@ class Home extends CI_Controller {
                 $min = (int)$t->min_qty;
                 $max = (int)$t->max_qty;
                 if ($qty >= $min && ($max === 0 || $qty <= $max)) {
-                    $unitPrice = (float)$t->price;
+                    $unitPrice = max(0.0, (float)$t->price);
                     break;
                 }
             }
         }
 
+        $areaFactor = 1.0;
+        if ($pricingUnit === 'sqm') {
+            $w = max(0.1, (float)$widthM);
+            $h = max(0.1, (float)$heightM);
+            if ((float)$widthM > 0 && (float)$heightM > 0) {
+                $areaFactor = round($w * $h, 4);
+            }
+        }
+
+        $effectiveUnitPrice = round($unitPrice * $areaFactor, 2);
+
         return [
-            'qty'        => $qty,
-            'moq'        => $moq,
-            'unit_price' => $unitPrice,
+            'qty'          => $qty,
+            'moq'          => $moq,
+            'pricing_unit' => $pricingUnit,
+            'area_factor'  => $areaFactor,
+            'unit_price'   => $effectiveUnitPrice,
+            'is_purchasable' => $effectiveUnitPrice > 0,
         ];
+    }
+
+    /**
+     * Re-validates every cart item against live database products & prices.
+     * Drops inactive/deleted items cleanly and returns true if any item was removed.
+     */
+    private function _syncAndValidateCart(&$cart) {
+        $removed = [];
+        foreach ($cart as $rowId => $item) {
+            $product = $this->HomeModel->getProductById((int)($item['product_id'] ?? 0));
+            if (!$product) {
+                $removed[] = $item['product_name'] ?? 'Item';
+                unset($cart[$rowId]);
+                continue;
+            }
+            $widthM  = (float)($item['width_m'] ?? 0);
+            $heightM = (float)($item['height_m'] ?? 0);
+            $pricing = $this->_resolveProductPricing($product, (int)$item['qty'], $widthM, $heightM);
+            if (!$pricing['is_purchasable']) {
+                $removed[] = $product->product_name;
+                unset($cart[$rowId]);
+                continue;
+            }
+            $cart[$rowId]['qty']            = $pricing['qty'];
+            $cart[$rowId]['moq']            = $pricing['moq'];
+            $cart[$rowId]['unit_price']     = $pricing['unit_price'];
+            $cart[$rowId]['pricing_unit']   = $pricing['pricing_unit'];
+            $cart[$rowId]['product_type']   = trim((string)($product->product_type ?? '')) ?: 'Standard Print';
+            $cart[$rowId]['category_image'] = $product->category_image ?? '';
+        }
+        if (!empty($removed)) {
+            $this->session->set_flashdata('flashError', 'Removed unavailable/quote-only item(s) from cart: ' . implode(', ', $removed));
+        }
+        $this->session->set_userdata('cart', $cart);
+        return empty($removed);
     }
 
     private function _buildCartSummary($cart) {
@@ -260,26 +359,18 @@ class Home extends CI_Controller {
     public function cart() {
         $data = $this->_commonData();
         $cart = $this->session->userdata('cart') ?: [];
-        // Refresh prices from live DB on cart view so totals/MOQ are always accurate
-        foreach ($cart as $rowId => $item) {
-            $product = $this->HomeModel->getProductById($item['product_id']);
-            if ($product) {
-                $pricing = $this->_resolveProductPricing($product, $item['qty']);
-                $cart[$rowId]['qty']            = $pricing['qty'];
-                $cart[$rowId]['moq']            = $pricing['moq'];
-                $cart[$rowId]['unit_price']     = $pricing['unit_price'];
-                $cart[$rowId]['category_image'] = $product->category_image ?? '';
-            }
-        }
-        $this->session->set_userdata('cart', $cart);
-        $data['cart']    = $cart;
-        $data['summary'] = $this->_buildCartSummary($cart);
+        $this->_syncAndValidateCart($cart);
+        $data['cart']       = $cart;
+        $data['cart_count'] = count($cart);
+        $data['summary']    = $this->_buildCartSummary($cart);
         $this->load->view('users/cart', $data);
     }
 
     public function addToCart() {
         $productId = (int)$this->input->post('product_id');
         $qty       = max(1, (int)$this->input->post('quantity'));
+        $widthM    = max(0.0, (float)$this->input->post('width_m'));
+        $heightM   = max(0.0, (float)$this->input->post('height_m'));
         $size      = trim((string)$this->input->post('size', TRUE));
         $paper     = trim((string)$this->input->post('paper_type', TRUE));
         $color     = trim((string)$this->input->post('color', TRUE));
@@ -292,7 +383,19 @@ class Home extends CI_Controller {
             return;
         }
 
+        $pricing = $this->_resolveProductPricing($product, $qty, $widthM, $heightM);
+        if (!$pricing['is_purchasable']) {
+            $this->session->set_flashdata('flashError', 'This product requires a custom quote. Please submit a quote request below.');
+            redirect(base_url('quote?product=' . urlencode($product->product_name)));
+            return;
+        }
+
+        $dimLabel = ($pricing['pricing_unit'] === 'sqm' && $widthM > 0 && $heightM > 0)
+            ? ("Dimensions: " . number_format($widthM, 2) . "m x " . number_format($heightM, 2) . "m")
+            : null;
+
         $opts = array_filter([
+            $dimLabel,
             $size     ? "Size: $size" : null,
             $paper    ? "Paper: $paper" : null,
             $color    ? "Color: $color" : null,
@@ -306,7 +409,6 @@ class Home extends CI_Controller {
 
         $cart = $this->session->userdata('cart') ?: [];
 
-        // Merge if exact same product + variant options exist (unless both have distinct artwork files)
         $matchedRowId = null;
         foreach ($cart as $rId => $existing) {
             if ((int)$existing['product_id'] === (int)$product->id && ($existing['options'] ?? '') === $optionsStr) {
@@ -319,22 +421,27 @@ class Home extends CI_Controller {
 
         if ($matchedRowId !== null) {
             $newQty  = (int)$cart[$matchedRowId]['qty'] + $qty;
-            $pricing = $this->_resolveProductPricing($product, $newQty);
+            $pricing = $this->_resolveProductPricing($product, $newQty, $widthM, $heightM);
             $cart[$matchedRowId]['qty']            = $pricing['qty'];
             $cart[$matchedRowId]['moq']            = $pricing['moq'];
             $cart[$matchedRowId]['unit_price']     = $pricing['unit_price'];
+            $cart[$matchedRowId]['pricing_unit']   = $pricing['pricing_unit'];
+            $cart[$matchedRowId]['product_type']   = trim((string)($product->product_type ?? '')) ?: 'Standard Print';
             $cart[$matchedRowId]['category_image'] = $product->category_image ?? '';
             if ($artworkFile) {
                 $cart[$matchedRowId]['artwork_file'] = $artworkFile;
                 $cart[$matchedRowId]['artwork_name'] = $artworkName;
             }
         } else {
-            $pricing = $this->_resolveProductPricing($product, $qty);
             $rowId = 'item_' . bin2hex(random_bytes(5));
             $cart[$rowId] = [
                 'row_id'         => $rowId,
                 'product_id'     => $product->id,
                 'product_name'   => $product->product_name,
+                'product_type'   => trim((string)($product->product_type ?? '')) ?: 'Standard Print',
+                'pricing_unit'   => $pricing['pricing_unit'],
+                'width_m'        => $widthM,
+                'height_m'       => $heightM,
                 'slug'           => $product->slug,
                 'image'          => $product->main_image,
                 'category_image' => $product->category_image ?? '',
@@ -353,9 +460,9 @@ class Home extends CI_Controller {
     }
 
     public function updateCartAjax() {
-        $rowId = trim((string)$this->input->post('row_id', TRUE));
+        $rowId  = trim((string)$this->input->post('row_id', TRUE));
         $reqQty = (int)$this->input->post('qty');
-        $cart = $this->session->userdata('cart') ?: [];
+        $cart   = $this->session->userdata('cart') ?: [];
 
         if (!isset($cart[$rowId])) {
             $this->output->set_content_type('application/json')
@@ -363,21 +470,29 @@ class Home extends CI_Controller {
             return;
         }
 
-        $item = $cart[$rowId];
-        $product = $this->HomeModel->getProductById($item['product_id']);
-        if ($product) {
-            $pricing = $this->_resolveProductPricing($product, $reqQty);
-            $cart[$rowId]['qty']        = $pricing['qty'];
-            $cart[$rowId]['moq']        = $pricing['moq'];
-            $cart[$rowId]['unit_price'] = $pricing['unit_price'];
-        } else {
-            $moq = max(1, (int)($item['moq'] ?? 1));
-            $cart[$rowId]['qty'] = max($moq, $reqQty);
+        $item    = $cart[$rowId];
+        $product = $this->HomeModel->getProductById((int)$item['product_id']);
+        if (!$product) {
+            unset($cart[$rowId]);
+            $this->session->set_userdata('cart', $cart);
+            $this->output->set_content_type('application/json')
+                         ->set_output(json_encode(['status' => false, 'removed' => true, 'message' => 'Product is no longer available.']));
+            return;
         }
 
+        $pricing = $this->_resolveProductPricing(
+            $product,
+            $reqQty,
+            (float)($item['width_m'] ?? 0),
+            (float)($item['height_m'] ?? 0)
+        );
+        $cart[$rowId]['qty']        = $pricing['qty'];
+        $cart[$rowId]['moq']        = $pricing['moq'];
+        $cart[$rowId]['unit_price'] = $pricing['unit_price'];
+
         $this->session->set_userdata('cart', $cart);
-        $summary  = $this->_buildCartSummary($cart);
-        $updated  = $cart[$rowId];
+        $summary   = $this->_buildCartSummary($cart);
+        $updated   = $cart[$rowId];
         $lineTotal = (float)$updated['unit_price'] * (int)$updated['qty'];
 
         $this->output->set_content_type('application/json')->set_output(json_encode([
@@ -399,14 +514,19 @@ class Home extends CI_Controller {
         $cart = $this->session->userdata('cart') ?: [];
         foreach ($quantities as $rowId => $q) {
             if (isset($cart[$rowId])) {
-                $product = $this->HomeModel->getProductById($cart[$rowId]['product_id']);
+                $product = $this->HomeModel->getProductById((int)$cart[$rowId]['product_id']);
                 if ($product) {
-                    $pricing = $this->_resolveProductPricing($product, (int)$q);
+                    $pricing = $this->_resolveProductPricing(
+                        $product,
+                        (int)$q,
+                        (float)($cart[$rowId]['width_m'] ?? 0),
+                        (float)($cart[$rowId]['height_m'] ?? 0)
+                    );
                     $cart[$rowId]['qty']        = $pricing['qty'];
                     $cart[$rowId]['moq']        = $pricing['moq'];
                     $cart[$rowId]['unit_price'] = $pricing['unit_price'];
                 } else {
-                    $cart[$rowId]['qty'] = max(1, (int)$q);
+                    unset($cart[$rowId]);
                 }
             }
         }
@@ -422,8 +542,9 @@ class Home extends CI_Controller {
         }
         $meta = $this->_uploadArtworkMeta('artwork');
         if ($meta) {
-            if (!empty($cart[$rowId]['artwork_file']) && is_file(FCPATH . 'uploads/artwork/' . $cart[$rowId]['artwork_file'])) {
-                @unlink(FCPATH . 'uploads/artwork/' . $cart[$rowId]['artwork_file']);
+            $oldFile = basename((string)($cart[$rowId]['artwork_file'] ?? ''));
+            if ($oldFile !== '' && is_file(FCPATH . 'uploads/artwork/' . $oldFile)) {
+                @unlink(FCPATH . 'uploads/artwork/' . $oldFile);
             }
             $cart[$rowId]['artwork_file'] = $meta['file_name'];
             $cart[$rowId]['artwork_name'] = $meta['orig_name'];
@@ -438,8 +559,9 @@ class Home extends CI_Controller {
     public function removeCartArtwork($rowId) {
         $cart = $this->session->userdata('cart') ?: [];
         if (isset($cart[$rowId])) {
-            if (!empty($cart[$rowId]['artwork_file']) && is_file(FCPATH . 'uploads/artwork/' . $cart[$rowId]['artwork_file'])) {
-                @unlink(FCPATH . 'uploads/artwork/' . $cart[$rowId]['artwork_file']);
+            $oldFile = basename((string)($cart[$rowId]['artwork_file'] ?? ''));
+            if ($oldFile !== '' && is_file(FCPATH . 'uploads/artwork/' . $oldFile)) {
+                @unlink(FCPATH . 'uploads/artwork/' . $oldFile);
             }
             $cart[$rowId]['artwork_file'] = null;
             $cart[$rowId]['artwork_name'] = null;
@@ -464,51 +586,88 @@ class Home extends CI_Controller {
 
     public function checkout() {
         $data = $this->_commonData();
-        $data['cart'] = $this->session->userdata('cart') ?: [];
-        if (empty($data['cart'])) {
+        $cart = $this->session->userdata('cart') ?: [];
+        $this->_syncAndValidateCart($cart);
+        if (empty($cart)) {
             $this->session->set_flashdata('flashError', 'Your cart is empty. Please add a product first.');
             redirect(base_url('shop'));
             return;
         }
-        $data['bank'] = $this->SettingsModel->getBankDetails();
+        $data['cart']       = $cart;
+        $data['cart_count'] = count($cart);
+        $data['bank']       = $this->SettingsModel->getBankDetails();
+        $data['old_input']  = $this->session->flashdata('checkout_old') ?: [];
         $this->load->view('users/checkout', $data);
     }
 
     public function placeOrder() {
+        if (!$this->_checkRateLimit('order', 8, 300)) {
+            $this->session->set_flashdata('flashError', 'Too many order attempts. Please wait a few minutes or contact us on WhatsApp.');
+            redirect(base_url('checkout'));
+            return;
+        }
+
         $cart = $this->session->userdata('cart') ?: [];
         if (empty($cart)) {
             redirect(base_url('shop'));
             return;
         }
 
-        $name    = trim((string)$this->input->post('customer_name', TRUE));
-        $phone   = trim((string)$this->input->post('customer_phone', TRUE));
-        $email   = trim((string)$this->input->post('customer_email', TRUE));
-        $address = trim((string)$this->input->post('delivery_address', TRUE));
-        $notes   = trim((string)$this->input->post('notes', TRUE));
+        $name          = trim((string)$this->input->post('customer_name', TRUE));
+        $phone         = trim((string)$this->input->post('customer_phone', TRUE));
+        $email         = trim((string)$this->input->post('customer_email', TRUE));
+        $address       = trim((string)$this->input->post('delivery_address', TRUE));
+        $notes         = trim((string)$this->input->post('notes', TRUE));
+        $paymentMethod = strtolower(trim((string)$this->input->post('payment_method', TRUE)));
+
+        $oldInput = [
+            'customer_name'    => $name,
+            'customer_phone'   => $phone,
+            'customer_email'   => $email,
+            'delivery_address' => $address,
+            'notes'            => $notes,
+            'payment_method'   => $paymentMethod,
+        ];
+
+        $allowedMethods = ['card', 'cash', 'bank_transfer'];
+        if (!in_array($paymentMethod, $allowedMethods, true)) {
+            $this->session->set_flashdata('checkout_old', $oldInput);
+            $this->session->set_flashdata('flashError', 'Please select a valid payment method (Card, Cash, or Bank Transfer).');
+            redirect(base_url('checkout'));
+            return;
+        }
 
         if ($name === '' || $phone === '') {
+            $this->session->set_flashdata('checkout_old', $oldInput);
             $this->session->set_flashdata('flashError', 'Name and Phone / WhatsApp number are required.');
             redirect(base_url('checkout'));
             return;
         }
 
-        $total = 0;
+        if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $this->session->set_flashdata('checkout_old', $oldInput);
+            $this->session->set_flashdata('flashError', 'Please enter a valid email address.');
+            redirect(base_url('checkout'));
+            return;
+        }
+
+        // Authoritative server-side verification of every cart item & total
+        if (!$this->_syncAndValidateCart($cart) || empty($cart)) {
+            redirect(base_url('cart'));
+            return;
+        }
+
+        $total = 0.0;
         $items = [];
         foreach ($cart as $c) {
             $qty       = (int)$c['qty'];
             $unitPrice = (float)$c['unit_price'];
-            $product   = $this->HomeModel->getProductById($c['product_id']);
-            if ($product) {
-                $pricing   = $this->_resolveProductPricing($product, $qty);
-                $qty       = $pricing['qty'];
-                $unitPrice = $pricing['unit_price'];
-            }
-            $line = $unitPrice * $qty;
-            $total += $line;
+            $line      = round($unitPrice * $qty, 2);
+            $total    += $line;
             $items[] = [
                 'product_id'      => (int)$c['product_id'],
                 'product_name'    => $c['product_name'],
+                'product_type'    => $c['product_type'] ?? 'Standard Print',
                 'quantity'        => $qty,
                 'unit_price'      => $unitPrice,
                 'line_total'      => $line,
@@ -517,30 +676,41 @@ class Home extends CI_Controller {
             ];
         }
 
-        $orderNumber = 'PS-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -4));
+        if ($total <= 0 || empty($items)) {
+            $this->session->set_flashdata('checkout_old', $oldInput);
+            $this->session->set_flashdata('flashError', 'Order total must be greater than zero.');
+            redirect(base_url('checkout'));
+            return;
+        }
+
+        $orderNumber = 'PS-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(2)));
         $orderId = $this->OrderModel->createOrder([
             'order_number'     => $orderNumber,
-            'customer_name'    => $name,
-            'customer_phone'   => $phone,
-            'customer_email'   => $email,
+            'customer_name'    => mb_substr($name, 0, 150),
+            'customer_phone'   => mb_substr($phone, 0, 50),
+            'customer_email'   => mb_substr($email, 0, 150),
             'delivery_address' => $address,
             'notes'            => $notes,
             'order_type'       => 'order',
-            'payment_method'   => 'bank_transfer',
-            'total_amount'     => $total,
+            'payment_method'   => $paymentMethod,
+            'total_amount'     => round($total, 2),
             'status'           => 'pending',
         ], $items);
 
         if ($orderId) {
             $this->session->unset_userdata('cart');
+            $methodLabels = ['card' => 'Card', 'cash' => 'Cash', 'bank_transfer' => 'Bank Transfer'];
+            $methodLabel  = $methodLabels[$paymentMethod] ?? strtoupper($paymentMethod);
             $this->_sendGmailNotification(
-                "New Bank Transfer Order #{$orderNumber}",
+                "New Order #{$orderNumber} ({$methodLabel})",
                 "<p><strong>Order:</strong> {$orderNumber}</p>"
+                . "<p><strong>Payment Method:</strong> {$methodLabel}</p>"
                 . "<p><strong>Customer:</strong> " . htmlspecialchars($name) . " (" . htmlspecialchars($phone) . ")</p>"
                 . "<p><strong>Total:</strong> QAR " . number_format($total, 2) . "</p>"
             );
             redirect(base_url('order-success/' . $orderNumber));
         } else {
+            $this->session->set_flashdata('checkout_old', $oldInput);
             $this->session->set_flashdata('flashError', 'Could not place order. Please try again.');
             redirect(base_url('checkout'));
         }
@@ -592,7 +762,7 @@ class Home extends CI_Controller {
         $smtpUser = getenv('SMTP_USER') ?: '';
         $smtpPass = getenv('SMTP_PASS') ?: '';
         if ($smtpUser === '' || $smtpPass === '') {
-            return false; // Skip silently until SMTP env credentials are configured
+            return false;
         }
         $this->email->initialize([
             'protocol'    => 'smtp',

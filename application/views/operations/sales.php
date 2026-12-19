@@ -54,9 +54,12 @@
             </div>
 
             <div class="card mb-4">
-                <div class="card-header d-flex justify-content-between align-items-center">
+                <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <h5 class="card-title mb-0">Add New Bill</h5>
-                    <small class="text-muted">Auto Date: <strong><?php echo date('d M Y'); ?></strong></small>
+                    <small class="text-muted">
+                        Qatar Date &amp; Time:
+                        <strong id="qatarLiveClock" class="text-primary"><?php echo date('d M Y, h:i:s A'); ?></strong>
+                    </small>
                 </div>
                 <div class="card-body">
                     <form method="POST" action="<?php echo base_url('Operations/addSale'); ?>">
@@ -107,7 +110,7 @@
                                 <?php if (!empty($sales)): foreach ($sales as $s): ?>
                                 <tr>
                                     <td><strong><?php echo htmlspecialchars($s->sale_number); ?></strong></td>
-                                    <td><small class="text-muted"><?php echo date('d M Y, h:i A', strtotime($s->created_at ?: $s->sale_date)); ?></small></td>
+                                    <td><small class="text-muted"><?php echo date('d M Y, h:i:s A', strtotime($s->created_at ?: $s->sale_date)); ?></small></td>
                                     <td><strong><?php echo htmlspecialchars($s->service_name); ?></strong></td>
                                     <td><strong class="text-primary">QAR <?php echo number_format((float)$s->total_amount, 2); ?></strong></td>
                                     <td><small><?php echo htmlspecialchars($s->creator_name ?? 'Staff'); ?></small></td>
@@ -126,16 +129,43 @@
 </div>
 
 <script>
-document.getElementById('opServiceId').addEventListener('change', function() {
-    const opt = this.options[this.selectedIndex];
-    const p = opt ? opt.getAttribute('data-price') : '';
-    const priceInput = document.getElementById('opPrice');
-    if (p && parseFloat(p) > 0) {
-        priceInput.value = p;
-    } else if (!this.value) {
-        priceInput.value = '';
+(function() {
+    const clockEl = document.getElementById('qatarLiveClock');
+    if (clockEl) {
+        const serverNowMs = <?php echo time() * 1000; ?>;
+        const offsetMs = serverNowMs - Date.now();
+        const fmt = new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Asia/Qatar',
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: true
+        });
+        function updateQatarClock() {
+            const qDate = new Date(Date.now() + offsetMs);
+            clockEl.textContent = fmt.format(qDate);
+        }
+        updateQatarClock();
+        setInterval(updateQatarClock, 1000);
     }
-});
+
+    const serviceEl = document.getElementById('opServiceId');
+    if (serviceEl) {
+        serviceEl.addEventListener('change', function() {
+            const opt = this.options[this.selectedIndex];
+            const p = opt ? opt.getAttribute('data-price') : '';
+            const priceInput = document.getElementById('opPrice');
+            if (p && parseFloat(p) > 0) {
+                priceInput.value = p;
+            } else if (!this.value) {
+                priceInput.value = '';
+            }
+        });
+    }
+})();
 </script>
 
 <?php echo $this->load->view('includes/footer.php','',TRUE);?>

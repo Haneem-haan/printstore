@@ -6,6 +6,7 @@ class Home extends CI_Controller {
     public function __construct() {
         parent::__construct();
         date_default_timezone_set('Asia/Qatar');
+        $this->db->query("SET time_zone = '+03:00'");
         $this->load->helper(array('url', 'form'));
         $this->load->library(array('session', 'upload', 'email'));
         $this->load->model('HomeModel');

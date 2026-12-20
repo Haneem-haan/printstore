@@ -4,6 +4,11 @@ RewriteEngine On
 RewriteRule ^\.env - [F,L]
 RewriteRule ^\.git - [F,L]
 
+# Never serve SQL dumps, migrations, Composer files or other non-public project files
+RewriteRule ^(database|database\ schema|tools)(/|$) - [F,L,NC]
+RewriteRule \.(sql|sql\.gz|bak|log|lock)$ - [F,L,NC]
+RewriteRule ^(composer\.(json|lock)|readme\.rst|license\.txt)$ - [F,L,NC]
+
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^(.*)$ index.php?/$1 [L]

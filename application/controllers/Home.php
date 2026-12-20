@@ -23,21 +23,9 @@ class Home extends CI_Controller {
     }
 
     private function _checkRateLimit($bucket, $maxAttempts = 10, $windowSeconds = 300) {
-        $key = 'rl_' . $bucket;
-        $now = time();
-        $hits = $this->session->userdata($key);
-        if (!is_array($hits)) {
-            $hits = [];
-        }
-        $hits = array_values(array_filter($hits, function($ts) use ($now, $windowSeconds) {
-            return ($now - (int)$ts) < $windowSeconds;
-        }));
-        if (count($hits) >= $maxAttempts) {
-            return false;
-        }
-        $hits[] = $now;
-        $this->session->set_userdata($key, $hits);
-        return true;
+        // Keyed by client IP in the database, so clearing cookies does not reset it.
+        $this->load->model('RateLimitModel');
+        return $this->RateLimitModel->attempt('form_' . $bucket, $this->RateLimitModel->clientIp(), $maxAttempts, $windowSeconds);
     }
 
     private function _commonData() {
@@ -219,7 +207,7 @@ class Home extends CI_Controller {
         }
 
         $artworkFile = $this->_uploadArtwork('artwork');
-        $orderNumber = 'QT-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(2)));
+        $orderNumber = 'QT-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(8)));
 
         $orderId = $this->OrderModel->createOrder([
             'order_number'     => $orderNumber,
@@ -244,6 +232,7 @@ class Home extends CI_Controller {
         ]]);
 
         if ($orderId) {
+            $this->_rememberOwnOrder($orderNumber);
             $this->session->set_flashdata('flashSuccess', "Quote request #{$orderNumber} submitted! You can also send it directly on WhatsApp below.");
             redirect(base_url('order-success/' . $orderNumber));
         } else {
@@ -683,7 +672,7 @@ class Home extends CI_Controller {
             return;
         }
 
-        $orderNumber = 'PS-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(2)));
+        $orderNumber = 'PS-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(8)));
         $orderId = $this->OrderModel->createOrder([
             'order_number'     => $orderNumber,
             'customer_name'    => mb_substr($name, 0, 150),
@@ -698,6 +687,7 @@ class Home extends CI_Controller {
         ], $items);
 
         if ($orderId) {
+            $this->_rememberOwnOrder($orderNumber);
             $this->session->unset_userdata('cart');
             $methodLabels = ['card' => 'Card', 'cash' => 'Cash', 'bank_transfer' => 'Bank Transfer'];
             $methodLabel  = $methodLabels[$paymentMethod] ?? strtoupper($paymentMethod);
@@ -716,7 +706,23 @@ class Home extends CI_Controller {
         }
     }
 
+    /**
+     * Remembers, in this visitor's session, the orders they placed, so the confirmation
+     * page (which shows name and phone) is only shown to the person who placed the order.
+     */
+    private function _rememberOwnOrder($orderNumber) {
+        $own = $this->session->userdata('own_orders');
+        $own = is_array($own) ? $own : [];
+        $own[] = (string)$orderNumber;
+        $this->session->set_userdata('own_orders', array_slice(array_unique($own), -20));
+    }
+
     public function orderSuccess($orderNumber) {
+        $own = $this->session->userdata('own_orders');
+        if (!is_array($own) || !in_array((string)$orderNumber, $own, true)) {
+            show_404();
+            return;
+        }
         $data = $this->_commonData();
         $order = $this->OrderModel->getOrderByNumber($orderNumber);
         if (!$order) {
